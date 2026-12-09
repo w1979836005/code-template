@@ -1,0 +1,66 @@
+-- ============================================================
+-- gblog 建表脚本
+-- 数据库：gblog（MySQL 8.0+，字符集 utf8mb4 / utf8mb4_0900_ai_ci）
+-- 内容：user（用户表）、post（帖子表）
+-- 说明：字段统一使用下划线命名；脚本可重复执行（IF NOT EXISTS）
+-- ============================================================
+
+CREATE DATABASE IF NOT EXISTS `gblog`
+    DEFAULT CHARACTER SET utf8mb4
+    COLLATE utf8mb4_0900_ai_ci;
+
+USE `gblog`;
+
+-- ------------------------------------------------------------
+-- 用户表
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `user`
+(
+    `id`            bigint       NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+    `username`      varchar(64)           DEFAULT NULL COMMENT '展示用户名/昵称',
+    `user_avatar`   varchar(512)          DEFAULT NULL COMMENT '用户头像URL',
+    `gender`        tinyint               DEFAULT '0' COMMENT '性别：0未知 1男 2女',
+    `profile`       varchar(512)          DEFAULT NULL COMMENT '个人简介',
+    `user_account`  varchar(64)  NOT NULL COMMENT '登录账号',
+    `user_password` varchar(255) NOT NULL COMMENT '密码（加密哈希）',
+    `phone`         varchar(32)           DEFAULT NULL COMMENT '手机号',
+    `email`         varchar(128)          DEFAULT NULL COMMENT '邮箱',
+    `status`        tinyint      NOT NULL DEFAULT '0' COMMENT '状态：0正常 1封号',
+    `user_role`     varchar(32)  NOT NULL DEFAULT 'user' COMMENT '角色：user普通用户 admin管理员 superadmin超级管理员',
+    `create_time`   datetime     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_time`   datetime     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    `is_delete`     tinyint      NOT NULL DEFAULT '0' COMMENT '逻辑删除：0未删 1已删',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_user_account` (`user_account`),
+    KEY `idx_phone` (`phone`),
+    KEY `idx_email` (`email`)
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_0900_ai_ci COMMENT ='用户表';
+
+-- ------------------------------------------------------------
+-- 帖子表
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `post`
+(
+    `id`            bigint       NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+    `user_id`       bigint       NOT NULL COMMENT '发布用户ID',
+    `title`         varchar(200) NOT NULL COMMENT '标题',
+    `content`       mediumtext   NOT NULL COMMENT '内容（Markdown内容，支持解析）',
+    `status`        tinyint      NOT NULL DEFAULT '0' COMMENT '状态：0草稿 1已发布 2下线 3审核中',
+    `summary`       varchar(500)          DEFAULT NULL COMMENT '摘要',
+    `cover_image`   varchar(512)          DEFAULT NULL COMMENT '封面图URL',
+    `published_at`  datetime              DEFAULT NULL COMMENT '发布时间',
+    `view_count`    int unsigned NOT NULL DEFAULT '0' COMMENT '浏览量',
+    `allow_comment` tinyint      NOT NULL DEFAULT '0' COMMENT '是否允许评论：0允许 1不允许',
+    `visibility`    tinyint      NOT NULL DEFAULT '0' COMMENT '可见性：0公开 1私密',
+    `create_time`   datetime     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_time`   datetime     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    `is_delete`     tinyint      NOT NULL DEFAULT '0' COMMENT '逻辑删除：0未删 1已删',
+    PRIMARY KEY (`id`),
+    KEY `idx_user_id` (`user_id`),
+    KEY `idx_status_published_at` (`status`, `published_at`),
+    KEY `idx_list` (`is_delete`, `status`, `visibility`, `published_at`)
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_0900_ai_ci COMMENT ='帖子表';
