@@ -9,7 +9,7 @@
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>com.gaoqiao</groupId>
-    <artifactId>gblog</artifactId>
+    <artifactId>gblog-back</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>gblog</name>
     <description>gblog</description>
