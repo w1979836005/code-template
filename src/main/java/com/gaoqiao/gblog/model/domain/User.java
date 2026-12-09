@@ -12,7 +12,7 @@ import lombok.Data;
  */
 @TableName(value ="user")
 @Data
-public class user {
+public class User {
     /**
      * 主键ID
      */
