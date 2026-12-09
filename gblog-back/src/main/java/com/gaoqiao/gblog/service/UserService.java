@@ -2,6 +2,10 @@ package com.gaoqiao.gblog.service;
 
 import com.baomidou.mybatisplus.spring.service.IService;
 import com.gaoqiao.gblog.model.domain.User;
+import com.gaoqiao.gblog.model.dto.user.UserLoginRequest;
+import com.gaoqiao.gblog.model.dto.user.UserRegisterRequest;
+import com.gaoqiao.gblog.model.vo.user.UserLoginVO;
+import com.gaoqiao.gblog.model.vo.user.UserVO;
 
 /**
 * @author wangm
@@ -9,5 +13,21 @@ import com.gaoqiao.gblog.model.domain.User;
 * @createDate 2026-12-09 14:23:09
 */
 public interface UserService extends IService<User> {
+    public static final String SALT = "gaoqiao";
+
+    /**
+     * 用户登录
+     * @param userLoginRequest 注册请求体
+     * @return 登录用户视图
+     */
+    UserLoginVO userLogin(UserLoginRequest userLoginRequest);
+
+    /**
+     * 用户注册
+     * @param userRegisterRequest 注册请求体
+     * @return 用户视图
+     */
+     UserVO userRegister(UserRegisterRequest userRegisterRequest);
+
 
 }
