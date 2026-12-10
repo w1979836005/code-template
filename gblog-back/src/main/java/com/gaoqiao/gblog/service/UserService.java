@@ -1,10 +1,15 @@
 package com.gaoqiao.gblog.service;
 
 import com.baomidou.mybatisplus.spring.service.IService;
+import com.gaoqiao.gblog.common.DeleteRequest;
+import com.gaoqiao.gblog.common.PageResult;
 import com.gaoqiao.gblog.model.domain.User;
 import com.gaoqiao.gblog.model.dto.user.UserAddRequest;
+import com.gaoqiao.gblog.model.dto.user.UserEditorRequest;
 import com.gaoqiao.gblog.model.dto.user.UserLoginRequest;
 import com.gaoqiao.gblog.model.dto.user.UserRegisterRequest;
+import com.gaoqiao.gblog.model.dto.user.UserQueryRequest;
+import com.gaoqiao.gblog.model.dto.user.UserUpdateRequest;
 import com.gaoqiao.gblog.model.vo.user.UserLoginVO;
 import com.gaoqiao.gblog.model.vo.user.UserVO;
 import jakarta.servlet.http.HttpServletRequest;
@@ -52,4 +57,33 @@ public interface UserService extends IService<User> {
      * @return UserVO
      */
     UserVO addUser(UserAddRequest userAddRequest);
+
+
+    /**
+     * 删除用户
+     * @param deleteRequest 删除请求体
+     */
+    void deleteUser(DeleteRequest deleteRequest);
+
+    /**
+     * 更新用户
+     * @param userUpdateRequest 用户更新请求体
+     * @return 更新后的VO
+     */
+    UserVO updateUser(UserUpdateRequest userUpdateRequest);
+
+    /**
+     * 用户编辑自己的资料
+     * @param userId 当前登录用户id
+     * @param userEditorRequest 用户编辑请求体
+     * @return 编辑后的VO
+     */
+    UserVO editorUser(Long userId, UserEditorRequest userEditorRequest);
+
+    /**
+     * 分页查询用户
+     * @param userQueryRequest 用户查询请求体
+     * @return 分页结果
+     */
+    PageResult<UserVO> listUser(UserQueryRequest userQueryRequest);
 }

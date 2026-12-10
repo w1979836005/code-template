@@ -55,4 +55,15 @@ public class TokenCache {
     public static void remove(String token) {
         CACHE.invalidate(token);
     }
+
+    /**
+     * 按用户移除缓存（改密码、封号、改角色时踢下线）
+     * @param userId 用户id
+     */
+    public static void removeByUserId(Long userId) {
+        if(userId == null) {
+            return;
+        }
+        CACHE.asMap().entrySet().removeIf(entry -> userId.equals(entry.getValue().getUserId()));
+    }
 }

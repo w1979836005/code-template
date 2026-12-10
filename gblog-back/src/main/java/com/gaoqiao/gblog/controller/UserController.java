@@ -1,15 +1,9 @@
 package com.gaoqiao.gblog.controller;
 
 import com.gaoqiao.gblog.annotation.AuthCheck;
-import com.gaoqiao.gblog.common.BaseResponse;
-import com.gaoqiao.gblog.common.ErrorCode;
-import com.gaoqiao.gblog.common.ResultUtil;
-import com.gaoqiao.gblog.common.UserRoleEnum;
+import com.gaoqiao.gblog.common.*;
 import com.gaoqiao.gblog.exception.BusinessException;
-import com.gaoqiao.gblog.model.dto.user.LoginUser;
-import com.gaoqiao.gblog.model.dto.user.UserAddRequest;
-import com.gaoqiao.gblog.model.dto.user.UserLoginRequest;
-import com.gaoqiao.gblog.model.dto.user.UserRegisterRequest;
+import com.gaoqiao.gblog.model.dto.user.*;
 import com.gaoqiao.gblog.model.vo.user.UserLoginVO;
 import com.gaoqiao.gblog.model.vo.user.UserVO;
 import com.gaoqiao.gblog.service.UserService;
@@ -86,5 +80,60 @@ public class UserController {
     public BaseResponse<UserVO> addUser(@RequestBody UserAddRequest userAddRequest) {
         UserVO userVO = userService.addUser(userAddRequest);
         return ResultUtil.success(userVO);
+    }
+
+    /**
+     * 删除用户
+     * @param deleteRequest 删除请求体
+     * @return 是否成功
+     */
+    @DeleteMapping("/delete")
+    @AuthCheck(userRole = UserRoleEnum.ADMIN)
+    public BaseResponse<Void> deleteUser(@RequestBody DeleteRequest deleteRequest) {
+        userService.deleteUser(deleteRequest);
+        return ResultUtil.success();
+    }
+
+
+    /**
+     * 更新用户
+     * @param userUpdateRequest 用户更新请求体
+     * @return 用户视图
+     */
+    @PostMapping("/update")
+    @AuthCheck(userRole = UserRoleEnum.ADMIN)
+    public BaseResponse<UserVO> updateUser(@RequestBody UserUpdateRequest userUpdateRequest) {
+        UserVO userVO = userService.updateUser(userUpdateRequest);
+        return ResultUtil.success(userVO);
+    }
+
+    /**
+     * 用户编辑自己的资料（只能改自己）
+     * @param userEditorRequest 用户编辑请求体
+     * @return 用户视图
+     */
+    @PostMapping("/editor")
+    @AuthCheck(userRole = UserRoleEnum.USER)
+    public BaseResponse<UserVO> editorUser(@RequestBody UserEditorRequest userEditorRequest) {
+        //当前登录用户id从token里取，不信任前端传参
+        LoginUser loginUser = AuthUtil.getLoginUser();
+        if(loginUser == null) {
+            throw new BusinessException(ErrorCode.NOT_LOGIN);
+        }
+        UserVO userVO = userService.editorUser(loginUser.getUserId(), userEditorRequest);
+        return ResultUtil.success(userVO);
+    }
+
+
+    /**
+     * 查询用户
+     * @param userQueryRequest 用户查询请求体
+     * @return 查询请求体
+     */
+    @PostMapping("/list")
+    @AuthCheck(userRole = UserRoleEnum.ADMIN)
+    public BaseResponse<PageResult<UserVO>> listUser(@RequestBody UserQueryRequest userQueryRequest) {
+        PageResult<UserVO> pageResult = userService.listUser(userQueryRequest);
+        return ResultUtil.success(pageResult);
     }
 }

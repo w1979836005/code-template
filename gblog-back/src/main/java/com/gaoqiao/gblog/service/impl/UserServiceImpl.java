@@ -1,16 +1,16 @@
 package com.gaoqiao.gblog.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.gaoqiao.gblog.cache.TokenCache;
+import com.gaoqiao.gblog.common.DeleteRequest;
 import com.gaoqiao.gblog.common.ErrorCode;
+import com.gaoqiao.gblog.common.PageResult;
 import com.gaoqiao.gblog.common.UserRoleEnum;
 import com.gaoqiao.gblog.exception.BusinessException;
 import com.gaoqiao.gblog.model.domain.User;
-import com.gaoqiao.gblog.model.dto.user.LoginUser;
-import com.gaoqiao.gblog.model.dto.user.UserAddRequest;
-import com.gaoqiao.gblog.model.dto.user.UserLoginRequest;
-import com.gaoqiao.gblog.model.dto.user.UserRegisterRequest;
+import com.gaoqiao.gblog.model.dto.user.*;
 import com.gaoqiao.gblog.model.vo.user.UserLoginVO;
 import com.gaoqiao.gblog.model.vo.user.UserVO;
 import com.gaoqiao.gblog.service.UserService;
@@ -22,6 +22,8 @@ import org.springframework.util.DigestUtils;
 import org.springframework.util.StringUtils;
 
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
 * @author wangm
@@ -134,12 +136,16 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
         user.setEmail(userAddRequest.getEmail());
         //密码加密加盐
         user.setUserPassword(encodePassword(userAddRequest.getUserPassword()));
-        //不可设置为超级管理员
-        String userRole = userAddRequest.getUserRole();
-        if(userRole.equals(UserRoleEnum.SUPERADMIN.getCode())) {
-            throw new BusinessException(ErrorCode.ERROR, "不可设置为超级管理员");
+        // 角色：只允许 user / admin，且不可设置为超级管理员
+        String roleCode = userAddRequest.getUserRole();
+        UserRoleEnum targetRole = UserRoleEnum.of(
+                StringUtils.hasText(roleCode) ? roleCode : UserRoleEnum.USER.getCode());
+
+        if (targetRole == UserRoleEnum.GUEST || targetRole == UserRoleEnum.SUPERADMIN) {
+            // GUEST 有两种来源：传了非法值（of 兜底成 GUEST），或直接传 "guest"
+            throw new BusinessException(ErrorCode.PARAM_ERROR, "角色不合法，只能是 user 或 admin");
         }
-        user.setUserRole(userRole);
+        user.setUserRole(targetRole.getCode());
 
         //入库
         this.save(user);
@@ -148,6 +154,186 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
         UserVO userVO = new UserVO();
         BeanUtils.copyProperties(user, userVO);
         return userVO;
+    }
+
+    @Override
+    public void deleteUser(DeleteRequest deleteRequest) {
+        if(deleteRequest == null) {
+            throw new BusinessException(ErrorCode.PARAM_ERROR,"请求参数为空");
+        }
+        Long id = deleteRequest.getId();
+        if(id == null || id < 1) {
+            throw new BusinessException(ErrorCode.PARAM_ERROR,"请求参数错误");
+        }
+
+        boolean result = this.removeById(id);
+        if(!result) {
+            throw new BusinessException(ErrorCode.ERROR,"删除失败");
+        }
+    }
+
+    @Override
+    public UserVO updateUser(UserUpdateRequest userUpdateRequest) {
+        //校验请求参数
+        validateUpdateRequest(userUpdateRequest);
+        //查询数据库是否有该id的用户
+        User exit = this.getById(userUpdateRequest.getId());
+        if(exit == null) {
+            throw new BusinessException(ErrorCode.USER_NOT_EXIST);
+        }
+        //构建更新对象：只设置前端传递的字段，未传的字段不会被拼进SQL（MyBatis-Plus 默认忽略 null 字段）
+        User updateUser = new User();
+        updateUser.setId(userUpdateRequest.getId());
+
+        if(StringUtils.hasText(userUpdateRequest.getUsername())) {
+            updateUser.setUsername(userUpdateRequest.getUsername());
+        }
+        if(StringUtils.hasText(userUpdateRequest.getUserAvatar())) {
+            updateUser.setUserAvatar(userUpdateRequest.getUserAvatar());
+        }
+        if(userUpdateRequest.getGender() != null) {
+            updateUser.setGender(userUpdateRequest.getGender());
+        }
+        if(StringUtils.hasText(userUpdateRequest.getProfile())) {
+            updateUser.setProfile(userUpdateRequest.getProfile());
+        }
+        if(StringUtils.hasText(userUpdateRequest.getPhone())) {
+            updateUser.setPhone(userUpdateRequest.getPhone());
+        }
+        if(StringUtils.hasText(userUpdateRequest.getEmail())) {
+            updateUser.setEmail(userUpdateRequest.getEmail());
+        }
+        //密码：传了才改，必须加密加盐后入库
+        boolean passwordChanged = StringUtils.hasText(userUpdateRequest.getUserPassword());
+        if(passwordChanged) {
+            updateUser.setUserPassword(encodePassword(userUpdateRequest.getUserPassword()));
+        }
+        //状态：传了才改
+        boolean blocked = userUpdateRequest.getStatus() != null && userUpdateRequest.getStatus() == 1;
+        if(userUpdateRequest.getStatus() != null) {
+            updateUser.setStatus(userUpdateRequest.getStatus());
+        }
+        //角色：只能改成 user 或 admin，禁止改成超级管理员
+        boolean roleChanged = StringUtils.hasText(userUpdateRequest.getUserRole());
+        if(roleChanged) {
+            UserRoleEnum userRole = UserRoleEnum.of(userUpdateRequest.getUserRole());
+            if(userRole == UserRoleEnum.GUEST || userRole == UserRoleEnum.SUPERADMIN) {
+                throw new BusinessException(ErrorCode.PARAM_ERROR, "角色不合法，只能是 user 或 admin");
+            }
+            updateUser.setUserRole(userRole.getCode());
+        }
+        //入库更新（更新时间由数据库自动维护）
+        boolean result = this.updateById(updateUser);
+        if(!result) {
+            throw new BusinessException(ErrorCode.ERROR, "更新失败，请重试");
+        }
+        //改密码、封号、改角色后让该用户所有token失效
+        if(passwordChanged || blocked || roleChanged) {
+            TokenCache.removeByUserId(userUpdateRequest.getId());
+        }
+        //返回数据库中最新的数据（脱敏）
+        User user = this.getById(userUpdateRequest.getId());
+        if(user == null) {
+            throw new BusinessException(ErrorCode.USER_NOT_EXIST);
+        }
+        UserVO userVO = new UserVO();
+        BeanUtils.copyProperties(user, userVO);
+        return userVO;
+    }
+
+    @Override
+    public UserVO editorUser(Long userId, UserEditorRequest userEditorRequest) {
+        //校验请求参数
+        validateEditorRequest(userId, userEditorRequest);
+        //查询当前登录用户
+        User user = this.getById(userId);
+        if(user == null) {
+            throw new BusinessException(ErrorCode.USER_NOT_EXIST);
+        }
+        //构建更新对象：只允许改自己的基础资料，角色、状态、账号一律不碰
+        User updateUser = new User();
+        updateUser.setId(userId);
+
+        if(StringUtils.hasText(userEditorRequest.getUsername())) {
+            updateUser.setUsername(userEditorRequest.getUsername());
+        }
+        if(StringUtils.hasText(userEditorRequest.getUserAvatar())) {
+            updateUser.setUserAvatar(userEditorRequest.getUserAvatar());
+        }
+        if(userEditorRequest.getGender() != null) {
+            updateUser.setGender(userEditorRequest.getGender());
+        }
+        if(StringUtils.hasText(userEditorRequest.getProfile())) {
+            updateUser.setProfile(userEditorRequest.getProfile());
+        }
+        if(StringUtils.hasText(userEditorRequest.getPhone())) {
+            updateUser.setPhone(userEditorRequest.getPhone());
+        }
+        if(StringUtils.hasText(userEditorRequest.getEmail())) {
+            updateUser.setEmail(userEditorRequest.getEmail());
+        }
+        //改密码：必须先校验原密码，改完让该用户所有token失效
+        boolean passwordChanged = StringUtils.hasText(userEditorRequest.getUserPassword());
+        if(passwordChanged) {
+            String encryptOldPassword = encodePassword(userEditorRequest.getOldPassword());
+            if(!encryptOldPassword.equals(user.getUserPassword())) {
+                throw new BusinessException(ErrorCode.PASSWORD_ERROR);
+            }
+            updateUser.setUserPassword(encodePassword(userEditorRequest.getUserPassword()));
+        }
+        //入库更新（更新时间由数据库自动维护）
+        boolean result = this.updateById(updateUser);
+        if(!result) {
+            throw new BusinessException(ErrorCode.ERROR, "更新失败，请重试");
+        }
+        if(passwordChanged) {
+            TokenCache.removeByUserId(userId);
+        }
+        //返回数据库中最新的数据（脱敏）
+        User latest = this.getById(userId);
+        if(latest == null) {
+            throw new BusinessException(ErrorCode.USER_NOT_EXIST);
+        }
+        UserVO userVO = new UserVO();
+        BeanUtils.copyProperties(latest, userVO);
+        return userVO;
+    }
+
+    @Override
+    public PageResult<UserVO> listUser(UserQueryRequest userQueryRequest) {
+        //校验分页参数
+        validateQueryRequest(userQueryRequest);
+        //构建查询条件
+        LambdaQueryWrapper<User> queryWrapper = new LambdaQueryWrapper<>();
+        //关键词：昵称、账号、手机号、邮箱模糊匹配
+        String keyword = userQueryRequest.getKeyword();
+        if(StringUtils.hasText(keyword)) {
+            queryWrapper.and(wrapper -> wrapper
+                    .like(User::getUsername, keyword)
+                    .or().like(User::getUserAccount, keyword)
+                    .or().like(User::getPhone, keyword)
+                    .or().like(User::getEmail, keyword));
+        }
+        queryWrapper.like(StringUtils.hasText(userQueryRequest.getUsername()), User::getUsername, userQueryRequest.getUsername());
+        queryWrapper.eq(StringUtils.hasText(userQueryRequest.getUserAccount()), User::getUserAccount, userQueryRequest.getUserAccount());
+        queryWrapper.eq(StringUtils.hasText(userQueryRequest.getPhone()), User::getPhone, userQueryRequest.getPhone());
+        queryWrapper.eq(StringUtils.hasText(userQueryRequest.getEmail()), User::getEmail, userQueryRequest.getEmail());
+        queryWrapper.eq(userQueryRequest.getGender() != null, User::getGender, userQueryRequest.getGender());
+        queryWrapper.eq(userQueryRequest.getStatus() != null, User::getStatus, userQueryRequest.getStatus());
+        queryWrapper.eq(StringUtils.hasText(userQueryRequest.getUserRole()), User::getUserRole, userQueryRequest.getUserRole());
+        //按创建时间倒序
+        queryWrapper.orderByDesc(User::getCreateTime);
+        //分页查询（依赖 MybatisPlusConfig 里注册的分页插件）
+        Page<User> page = new Page<>(userQueryRequest.getPage(), userQueryRequest.getPageSize());
+        Page<User> userPage = this.page(page, queryWrapper);
+        //转换成VO返回（脱敏）
+        List<UserVO> records = new ArrayList<>();
+        for(User user : userPage.getRecords()) {
+            UserVO userVO = new UserVO();
+            BeanUtils.copyProperties(user, userVO);
+            records.add(userVO);
+        }
+        return new PageResult<>(userPage.getCurrent(), userPage.getSize(), userPage.getTotal(), records);
     }
 
 
@@ -212,6 +398,28 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
     }
 
     /**
+     * 校验更新参数
+     */
+    private void validateUpdateRequest(UserUpdateRequest request) {
+        if (request == null) {
+            throw new BusinessException(ErrorCode.PARAM_ERROR, "请求参数不能为空");
+        }
+
+        if(request.getId() == null || request.getId() < 1) {
+            throw new BusinessException(ErrorCode.PARAM_ERROR, "传入id不合法");
+        }
+        //密码：传了才校验长度
+        if(StringUtils.hasText(request.getUserPassword()) && request.getUserPassword().length() < 8) {
+            throw new BusinessException(ErrorCode.PARAM_ERROR, "密码长度不能小于8位");
+        }
+        //状态：只允许 0正常 1封号
+        if(request.getStatus() != null && request.getStatus() != 0 && request.getStatus() != 1) {
+            throw new BusinessException(ErrorCode.PARAM_ERROR, "状态值不合法");
+        }
+    }
+
+
+    /**
      * 根据账户查询用户 （为空则没有查询到）
      * @param userAccount 用户账号
      * @return user
@@ -231,6 +439,46 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
      */
     private String encodePassword(String password) {
         return  DigestUtils.md5DigestAsHex((password + SALT).getBytes(StandardCharsets.UTF_8));
+    }
+
+    /**
+     * 校验用户自己编辑资料的参数
+     */
+    private void validateEditorRequest(Long userId, UserEditorRequest request) {
+        if(userId == null || userId < 1) {
+            throw new BusinessException(ErrorCode.NOT_LOGIN);
+        }
+        if(request == null) {
+            throw new BusinessException(ErrorCode.PARAM_ERROR, "请求参数不能为空");
+        }
+        //性别：0未知 1男 2女
+        if(request.getGender() != null && request.getGender() != 0 && request.getGender() != 1 && request.getGender() != 2) {
+            throw new BusinessException(ErrorCode.PARAM_ERROR, "性别值不合法");
+        }
+        //改密码：必须带原密码，新密码要够长
+        if(StringUtils.hasText(request.getUserPassword())) {
+            if(!StringUtils.hasText(request.getOldPassword())) {
+                throw new BusinessException(ErrorCode.PARAM_ERROR, "修改密码必须填写原密码");
+            }
+            if(request.getUserPassword().length() < 8) {
+                throw new BusinessException(ErrorCode.PARAM_ERROR, "密码长度不能小于8位");
+            }
+        }
+    }
+
+    /**
+     * 校验用户查询参数
+     */
+    private void validateQueryRequest(UserQueryRequest request) {
+        if(request == null) {
+            throw new BusinessException(ErrorCode.PARAM_ERROR, "请求参数不能为空");
+        }
+        if(request.getPage() < 1) {
+            throw new BusinessException(ErrorCode.PARAM_ERROR, "页码不能小于1");
+        }
+        if(request.getPageSize() < 1 || request.getPageSize() > 100) {
+            throw new BusinessException(ErrorCode.PARAM_ERROR, "每页数量必须在1到100之间");
+        }
     }
 }
 
