@@ -1,7 +1,9 @@
 package com.gaoqiao.gblog;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.gaoqiao.gblog.mapper.PostMapper;
 import com.gaoqiao.gblog.mapper.UserMapper;
+import com.gaoqiao.gblog.model.domain.Post;
 import com.gaoqiao.gblog.model.domain.User;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,8 +16,11 @@ public class MybatisPlusInitTest {
     @Autowired
     private UserMapper userMapper;
 
+    @Autowired
+    private PostMapper postMapper;
+
     @Test
-    public void  testSelect() {
+    public void  testUserSelect() {
         System.out.println("------------开始测查询用户列表----------------");
 
         // 查询用户记录数量
@@ -29,5 +34,23 @@ public class MybatisPlusInitTest {
         List<User> userList = userMapper.selectList(queryWrapper);
         // 打印查询结果
         userList.forEach(System.out::println);
+    }
+
+
+    @Test
+    public void  testPostSelect() {
+        System.out.println("------------开始测查询文章列表----------------");
+
+        // 查询用户记录数量
+        Long count = postMapper.selectCount(null);
+        System.out.println("post表总记录数量:" + count);
+
+        // 查询5条数据
+        QueryWrapper<Post> queryWrapper = new QueryWrapper<>();
+        queryWrapper.last("LIMIT 5");
+
+        List<Post> postList = postMapper.selectList(queryWrapper);
+        // 打印查询结果
+        postList.forEach(System.out::println);
     }
 }
