@@ -1,10 +1,9 @@
 package com.gaoqiao.gblog.model.domain;
 
 import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableLogic;
 import com.baomidou.mybatisplus.annotation.TableName;
-import java.io.Serializable;
 import java.util.Date;
 import lombok.Data;
 
@@ -12,9 +11,9 @@ import lombok.Data;
  * 帖子表
  * @TableName post
  */
-@TableName(value ="post")
+@TableName(value = "post")
 @Data
-public class Post implements Serializable {
+public class Post {
     /**
      * 主键ID
      */
@@ -24,12 +23,17 @@ public class Post implements Serializable {
     /**
      * 发布用户ID
      */
-    private Long user_id;
+    private Long userId;
 
     /**
      * 标题
      */
     private String title;
+
+    /**
+     * 内容（Markdown内容，支持解析）
+     */
+    private String content;
 
     /**
      * 状态：0草稿 1已发布 2下线 3审核中
@@ -44,22 +48,22 @@ public class Post implements Serializable {
     /**
      * 封面图URL
      */
-    private String cover_image;
+    private String coverImage;
 
     /**
      * 发布时间
      */
-    private Date published_at;
+    private Date publishedAt;
 
     /**
      * 浏览量
      */
-    private Long view_count;
+    private Long viewCount;
 
     /**
      * 是否允许评论：0允许 1不允许
      */
-    private Integer allow_comment;
+    private Integer allowComment;
 
     /**
      * 可见性：0公开 1私密
@@ -69,23 +73,16 @@ public class Post implements Serializable {
     /**
      * 创建时间
      */
-    private Date create_time;
+    private Date createTime;
 
     /**
      * 更新时间
      */
-    private Date update_time;
+    private Date updateTime;
 
     /**
      * 逻辑删除：0未删 1已删
      */
-    private Integer is_delete;
-
-    /**
-     * 内容（Markdown内容，支持解析）
-     */
-    private String content;
-
-    @TableField(exist = false)
-    private static final long serialVersionUID = 1L;
+    @TableLogic
+    private Integer isDelete;
 }

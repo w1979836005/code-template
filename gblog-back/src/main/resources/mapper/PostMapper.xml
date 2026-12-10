@@ -6,23 +6,24 @@
 
     <resultMap id="BaseResultMap" type="com.gaoqiao.gblog.model.domain.Post">
             <id property="id" column="id" />
-            <result property="user_id" column="user_id" />
+            <result property="userId" column="user_id" />
             <result property="title" column="title" />
+            <result property="content" column="content" />
             <result property="status" column="status" />
             <result property="summary" column="summary" />
-            <result property="cover_image" column="cover_image" />
-            <result property="published_at" column="published_at" />
-            <result property="view_count" column="view_count" />
-            <result property="allow_comment" column="allow_comment" />
+            <result property="coverImage" column="cover_image" />
+            <result property="publishedAt" column="published_at" />
+            <result property="viewCount" column="view_count" />
+            <result property="allowComment" column="allow_comment" />
             <result property="visibility" column="visibility" />
-            <result property="create_time" column="create_time" />
-            <result property="update_time" column="update_time" />
-            <result property="is_delete" column="is_delete" />
+            <result property="createTime" column="create_time" />
+            <result property="updateTime" column="update_time" />
+            <result property="isDelete" column="is_delete" />
     </resultMap>
 
     <sql id="Base_Column_List">
-        id,user_id,title,status,summary,cover_image,
+        id,user_id,title,content,status,summary,cover_image,
         published_at,view_count,allow_comment,visibility,create_time,
-        update_time,is_delete,content
+        update_time,is_delete
     </sql>
 </mapper>

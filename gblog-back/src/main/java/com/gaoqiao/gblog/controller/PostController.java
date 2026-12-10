@@ -1,0 +1,101 @@
+package com.gaoqiao.gblog.controller;
+
+import com.gaoqiao.gblog.annotation.AuthCheck;
+import com.gaoqiao.gblog.common.*;
+import com.gaoqiao.gblog.exception.BusinessException;
+import com.gaoqiao.gblog.model.dto.post.*;
+import com.gaoqiao.gblog.model.dto.user.LoginUser;
+import com.gaoqiao.gblog.model.vo.post.PostDetailVO;
+import com.gaoqiao.gblog.model.vo.post.PostVO;
+import com.gaoqiao.gblog.service.PostService;
+import com.gaoqiao.gblog.utils.AuthUtil;
+import jakarta.annotation.Resource;
+import org.springframework.web.bind.annotation.*;
+
+/**
+ * 帖子控制器
+ */
+//todo user和post接口待优化封装一下常量，例如gender或者post的状态
+@RestController
+@RequestMapping("/post")
+public class PostController {
+    @Resource
+    private PostService postService;
+
+    /**
+     * 新增帖子（登录都可以发布）
+     * @param postAddRequest 帖子新增请求体
+     * @return 帖子详情视图
+     */
+    @PostMapping("/add")
+    @AuthCheck(userRole = UserRoleEnum.USER)
+    public BaseResponse<PostDetailVO> addPost(@RequestBody PostAddRequest postAddRequest) {
+        PostDetailVO postDetailVO = postService.addPost(postAddRequest);
+        return ResultUtil.success(postDetailVO);
+    }
+
+    /**
+     * 删除帖子（作者删自己的，管理员删任何人的）
+     * @param deleteRequest 删除请求体
+     * @return 是否成功
+     */
+    @DeleteMapping("/delete")
+    @AuthCheck(userRole = UserRoleEnum.USER)
+    public BaseResponse<Void> deletePost(@RequestBody DeleteRequest deleteRequest) {
+        postService.deletePost(deleteRequest);
+        return ResultUtil.success();
+    }
+
+    /**
+     * 修改帖子（管理员修改）
+     * @param postUpdateRequest 管理员修改请求体
+     * @return 修改后的帖子详情
+     */
+    @PostMapping("/update")
+    @AuthCheck(userRole = UserRoleEnum.ADMIN)
+    public BaseResponse<PostDetailVO> updatePost(@RequestBody PostUpdateRequest postUpdateRequest) {
+        PostDetailVO postDetailVO = postService.updatePost(postUpdateRequest);
+        return ResultUtil.success(postDetailVO);
+    }
+
+    /**
+     * 修改帖子（用户只能改自己的）
+     * @param postEditorRequest 用户编辑请求体
+     * @return 编辑后的帖子详情
+     */
+    @PostMapping("/editor")
+    @AuthCheck(userRole = UserRoleEnum.USER)
+    public BaseResponse<PostDetailVO> editorPost(@RequestBody PostEditorRequest postEditorRequest) {
+        //当前登录用户id从token里取，不信任前端传参
+        LoginUser loginUser = AuthUtil.getLoginUser();
+        if(loginUser == null) {
+            throw new BusinessException(ErrorCode.NOT_LOGIN);
+        }
+        PostDetailVO postDetailVO = postService.editorPost(loginUser.getUserId(), postEditorRequest);
+        return ResultUtil.success(postDetailVO);
+    }
+
+    /**
+     * 分页查询帖子（游客只能看到已发布且公开的帖子）
+     * @param postQueryRequest 帖子查询请求体
+     * @return 分页结果
+     */
+    @PostMapping("/list")
+    @AuthCheck(userRole = UserRoleEnum.GUEST)
+    public BaseResponse<PageResult<PostVO>> listPost(@RequestBody PostQueryRequest postQueryRequest) {
+        PageResult<PostVO> pageResult = postService.listPost(postQueryRequest);
+        return ResultUtil.success(pageResult);
+    }
+
+    /**
+     * 获取单篇帖子详情
+     * @param id 帖子id
+     * @return 帖子详情
+     */
+    @GetMapping("/detail")
+    @AuthCheck(userRole = UserRoleEnum.GUEST)
+    public BaseResponse<PostDetailVO> getPostDetail(@RequestParam Long id) {
+        PostDetailVO postDetailVO = postService.getPostDetail(id);
+        return ResultUtil.success(postDetailVO);
+    }
+}
