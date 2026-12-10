@@ -1,23 +1,27 @@
 package com.gaoqiao.gblog.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import com.gaoqiao.gblog.cache.TokenCache;
 import com.gaoqiao.gblog.common.ErrorCode;
 import com.gaoqiao.gblog.exception.BusinessException;
 import com.gaoqiao.gblog.model.domain.User;
+import com.gaoqiao.gblog.model.dto.user.LoginUser;
 import com.gaoqiao.gblog.model.dto.user.UserLoginRequest;
 import com.gaoqiao.gblog.model.dto.user.UserRegisterRequest;
 import com.gaoqiao.gblog.model.vo.user.UserLoginVO;
 import com.gaoqiao.gblog.model.vo.user.UserVO;
 import com.gaoqiao.gblog.service.UserService;
 import com.gaoqiao.gblog.mapper.UserMapper;
+import com.gaoqiao.gblog.utils.JwtUtil;
+import jakarta.annotation.Resource;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.util.DigestUtils;
 import org.springframework.util.StringUtils;
 
 import java.nio.charset.StandardCharsets;
-import java.util.UUID;
 
 /**
 * @author wangm
@@ -27,7 +31,6 @@ import java.util.UUID;
 @Service
 public class UserServiceImpl extends ServiceImpl<UserMapper, User>
     implements UserService{
-
     /**
      * 用户登录服务
      * @param userLoginRequest 注册请求体
@@ -51,12 +54,16 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
             throw new BusinessException(ErrorCode.PASSWORD_ERROR);
         }
         //登录成功生成token存入内存（默认48小时过期），返回响应体
-        String token = UUID.randomUUID().toString(); //TODO 替换为JWT、以及使用内存存储默认48小时
+        String token = JwtUtil.generateToken(user.getId(), user.getUserAccount(),user.getUserRole());
+        //存入cache
+        TokenCache.put(token, new LoginUser(user.getId(),user.getUserAccount(),user.getUserRole()));
 
         //封装VO返回(脱敏)
         UserLoginVO userLoginVO = new UserLoginVO();
-        BeanUtils.copyProperties(user, userLoginVO);
+        UserVO userVO = new UserVO();
+        BeanUtils.copyProperties(user, userVO);
         userLoginVO.setToken(token);
+        userLoginVO.setUserVO(userVO);
         return userLoginVO;
     }
 
@@ -82,6 +89,29 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
         //入库
         this.save(user);
         //脱敏返回
+        UserVO userVO = new UserVO();
+        BeanUtils.copyProperties(user, userVO);
+        return userVO;
+    }
+
+    @Override
+    public void userLogout(String token) {
+        if (!StringUtils.hasText(token)) {
+            // token 都没有，说明本来就没登录，直接当成功（幂等），不要抛 PARAM_ERROR
+            return;
+        }
+        TokenCache.remove(token);
+    }
+
+    @Override
+    public UserVO getCurrentUser(Long userId) {
+        if (userId == null) {
+            throw new BusinessException(ErrorCode.NOT_LOGIN);
+        }
+        User user = this.getById(userId);
+        if (user == null) {
+            throw new BusinessException(ErrorCode.USER_NOT_EXIST);
+        }
         UserVO userVO = new UserVO();
         BeanUtils.copyProperties(user, userVO);
         return userVO;

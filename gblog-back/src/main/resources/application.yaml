@@ -24,3 +24,9 @@ springdoc:
   group-configs:
       paths-to-match: '/**'
       packages-to-scan: com.gaoqiao.gblog.controller
+
+jwt:
+  # HS256 要求 >= 32 字节
+  secret: ${JWT_SECRET:gblog-secret-key-please-change-me-32bytes-min}
+  # 过期毫秒数，48 小时
+  expiration: 172800000

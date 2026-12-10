@@ -6,6 +6,7 @@ import com.gaoqiao.gblog.model.dto.user.UserLoginRequest;
 import com.gaoqiao.gblog.model.dto.user.UserRegisterRequest;
 import com.gaoqiao.gblog.model.vo.user.UserLoginVO;
 import com.gaoqiao.gblog.model.vo.user.UserVO;
+import jakarta.servlet.http.HttpServletRequest;
 
 /**
 * @author wangm
@@ -30,4 +31,16 @@ public interface UserService extends IService<User> {
      UserVO userRegister(UserRegisterRequest userRegisterRequest);
 
 
+    /**
+     * 退出登录
+     * @param token token
+     */
+     void userLogout(String token);
+
+    /**
+     * 获取等单登录用户
+     * @param userId userId
+     * @return VO
+     */
+    UserVO getCurrentUser(Long userId);
 }
