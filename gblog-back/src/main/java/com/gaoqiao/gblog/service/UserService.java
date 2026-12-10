@@ -2,6 +2,7 @@ package com.gaoqiao.gblog.service;
 
 import com.baomidou.mybatisplus.spring.service.IService;
 import com.gaoqiao.gblog.model.domain.User;
+import com.gaoqiao.gblog.model.dto.user.UserAddRequest;
 import com.gaoqiao.gblog.model.dto.user.UserLoginRequest;
 import com.gaoqiao.gblog.model.dto.user.UserRegisterRequest;
 import com.gaoqiao.gblog.model.vo.user.UserLoginVO;
@@ -43,4 +44,12 @@ public interface UserService extends IService<User> {
      * @return VO
      */
     UserVO getCurrentUser(Long userId);
+
+
+    /**
+     * 新增用户
+     * @param userAddRequest 用户新增请求体
+     * @return UserVO
+     */
+    UserVO addUser(UserAddRequest userAddRequest);
 }

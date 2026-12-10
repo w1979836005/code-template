@@ -7,6 +7,7 @@ import com.gaoqiao.gblog.common.ResultUtil;
 import com.gaoqiao.gblog.common.UserRoleEnum;
 import com.gaoqiao.gblog.exception.BusinessException;
 import com.gaoqiao.gblog.model.dto.user.LoginUser;
+import com.gaoqiao.gblog.model.dto.user.UserAddRequest;
 import com.gaoqiao.gblog.model.dto.user.UserLoginRequest;
 import com.gaoqiao.gblog.model.dto.user.UserRegisterRequest;
 import com.gaoqiao.gblog.model.vo.user.UserLoginVO;
@@ -61,6 +62,10 @@ public class UserController {
         return ResultUtil.success();
     }
 
+    /**
+     * 获取当前登录用户
+     * @return 登录用户VO
+     */
     @GetMapping("/current")
     @AuthCheck
     public BaseResponse<UserVO> getCurrentUser() {
@@ -69,5 +74,17 @@ public class UserController {
             throw new BusinessException(ErrorCode.NOT_LOGIN);
         }
         return ResultUtil.success(userService.getCurrentUser(loginUser.getUserId()));
+    }
+
+    /**
+     * 新增用户
+     * @param userAddRequest 用户新增请求体
+     * @return 用户视图
+     */
+    @PostMapping("/add")
+    @AuthCheck(userRole = UserRoleEnum.ADMIN)
+    public BaseResponse<UserVO> addUser(@RequestBody UserAddRequest userAddRequest) {
+        UserVO userVO = userService.addUser(userAddRequest);
+        return ResultUtil.success(userVO);
     }
 }
