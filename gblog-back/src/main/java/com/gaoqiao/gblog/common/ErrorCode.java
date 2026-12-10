@@ -24,7 +24,8 @@ public enum ErrorCode {
 
     // 业务错误
     USER_NOT_EXIST(10001, "用户不存在"),
-    PASSWORD_ERROR(10002, "密码错误");
+    PASSWORD_ERROR(10002, "密码错误"),
+    USER_BANNED(10003, "账号已被封禁");
 
     /**
      * 错误码

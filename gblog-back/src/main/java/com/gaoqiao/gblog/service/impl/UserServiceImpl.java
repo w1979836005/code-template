@@ -16,7 +16,9 @@ import com.gaoqiao.gblog.model.vo.user.UserVO;
 import com.gaoqiao.gblog.service.UserService;
 import com.gaoqiao.gblog.mapper.UserMapper;
 import com.gaoqiao.gblog.utils.JwtUtil;
+import com.gaoqiao.gblog.utils.AuthUtil;
 import org.springframework.beans.BeanUtils;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.util.DigestUtils;
 import org.springframework.util.StringUtils;
@@ -53,6 +55,10 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
         if(!encryptPassword.equals(user.getUserPassword())) {
             throw new BusinessException(ErrorCode.PASSWORD_ERROR);
         }
+        //校验封号状态
+        if(user.getStatus() != null && user.getStatus() == 1) {
+            throw new BusinessException(ErrorCode.USER_BANNED);
+        }
         //登录成功生成token存入内存（默认48小时过期），返回响应体
         String token = JwtUtil.generateToken(user.getId(), user.getUserAccount(),user.getUserRole());
         //存入cache
@@ -77,7 +83,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
         long count = this.count(queryWrapper);
 
         if(count > 0) {
-            throw new BusinessException(ErrorCode.PARAM_ERROR, "该账号已被注册");
+            throw new BusinessException(ErrorCode.PARAM_ERROR, "该账号已存在");
         }
         //新增用户在库并且返回数据
         User user = new User();
@@ -87,7 +93,12 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
         String encryptPassword = encodePassword(userRegisterRequest.getUserPassword());
         user.setUserPassword(encryptPassword);
         //入库
-        this.save(user);
+        //入库（唯一索引兜底：逻辑删除过的账号仍然占着账号，这里统一转成友好提示）
+        try {
+            this.save(user);
+        } catch (DuplicateKeyException e) {
+            throw new BusinessException(ErrorCode.PARAM_ERROR, "该账号已存在");
+        }
         //脱敏返回
         UserVO userVO = new UserVO();
         BeanUtils.copyProperties(user, userVO);
@@ -148,7 +159,12 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
         user.setUserRole(targetRole.getCode());
 
         //入库
-        this.save(user);
+        //入库（唯一索引兜底：逻辑删除过的账号仍然占着账号，这里统一转成友好提示）
+        try {
+            this.save(user);
+        } catch (DuplicateKeyException e) {
+            throw new BusinessException(ErrorCode.PARAM_ERROR, "该账号已存在");
+        }
 
         //构建返回对象
         UserVO userVO = new UserVO();
@@ -165,10 +181,40 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
         if(id == null || id < 1) {
             throw new BusinessException(ErrorCode.PARAM_ERROR,"请求参数错误");
         }
-
+        //查询目标用户，并校验当前操作者能不能动他
+        User target = this.getById(id);
+        if(target == null) {
+            throw new BusinessException(ErrorCode.USER_NOT_EXIST);
+        }
+        validateOperable(target);
+        //逻辑删除
         boolean result = this.removeById(id);
         if(!result) {
             throw new BusinessException(ErrorCode.ERROR,"删除失败");
+        }
+        //删除后让该用户所有token失效
+        TokenCache.removeByUserId(id);
+    }
+
+    /**
+     * 校验当前操作者能否操作目标用户
+     * 不能操作自己，也不能操作等级不低于自己的账号（admin 动不了 superadmin，同级也互相动不了）
+     * @param target 目标用户
+     */
+    private void validateOperable(User target) {
+        LoginUser operator = AuthUtil.getLoginUser();
+        if(operator == null) {
+            throw new BusinessException(ErrorCode.NOT_LOGIN);
+        }
+        //不能操作自己
+        if(target.getId().equals(operator.getUserId())) {
+            throw new BusinessException(ErrorCode.PARAM_ERROR, "不能操作自己的账号");
+        }
+        //操作者等级必须高于目标
+        UserRoleEnum operatorRole = UserRoleEnum.of(operator.getUserRole());
+        UserRoleEnum targetRole = UserRoleEnum.of(target.getUserRole());
+        if(operatorRole.getLevel() <= targetRole.getLevel()) {
+            throw new BusinessException(ErrorCode.NO_PERMISSION);
         }
     }
 
@@ -181,6 +227,8 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
         if(exit == null) {
             throw new BusinessException(ErrorCode.USER_NOT_EXIST);
         }
+        //校验当前操作者能否操作目标用户（不能动自己，也不能动等级不低于自己的账号）
+        validateOperable(exit);
         //构建更新对象：只设置前端传递的字段，未传的字段不会被拼进SQL（MyBatis-Plus 默认忽略 null 字段）
         User updateUser = new User();
         updateUser.setId(userUpdateRequest.getId());
