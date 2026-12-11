@@ -2,7 +2,6 @@ package com.gaoqiao.gblog.controller;
 
 import com.gaoqiao.gblog.annotation.AuthCheck;
 import com.gaoqiao.gblog.common.*;
-import com.gaoqiao.gblog.exception.BusinessException;
 import com.gaoqiao.gblog.model.dto.user.*;
 import com.gaoqiao.gblog.model.vo.user.UserLoginVO;
 import com.gaoqiao.gblog.model.vo.user.UserVO;
@@ -63,10 +62,7 @@ public class UserController {
     @GetMapping("/current")
     @AuthCheck
     public BaseResponse<UserVO> getCurrentUser() {
-        LoginUser loginUser = AuthUtil.getLoginUser();
-        if (loginUser == null) {
-            throw new BusinessException(ErrorCode.NOT_LOGIN);
-        }
+        LoginUser loginUser = userService.requireLoginUser();
         return ResultUtil.success(userService.getCurrentUser(loginUser.getUserId()));
     }
 
@@ -116,10 +112,7 @@ public class UserController {
     @AuthCheck(userRole = UserRoleEnum.USER)
     public BaseResponse<UserVO> editorUser(@RequestBody UserEditorRequest userEditorRequest) {
         //当前登录用户id从token里取，不信任前端传参
-        LoginUser loginUser = AuthUtil.getLoginUser();
-        if(loginUser == null) {
-            throw new BusinessException(ErrorCode.NOT_LOGIN);
-        }
+        LoginUser loginUser = userService.requireLoginUser();
         UserVO userVO = userService.editorUser(loginUser.getUserId(), userEditorRequest);
         return ResultUtil.success(userVO);
     }

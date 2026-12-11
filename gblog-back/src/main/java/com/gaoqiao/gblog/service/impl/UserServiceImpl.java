@@ -130,6 +130,30 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
     }
 
     @Override
+    public LoginUser getLoginUser() {
+        return AuthUtil.getLoginUser();
+    }
+
+    @Override
+    public LoginUser requireLoginUser() {
+        LoginUser loginUser = AuthUtil.getLoginUser();
+        if(loginUser == null) {
+            throw new BusinessException(ErrorCode.NOT_LOGIN);
+        }
+        return loginUser;
+    }
+
+    @Override
+    public boolean isAdmin() {
+        return isAdmin(AuthUtil.getLoginUser());
+    }
+
+    @Override
+    public boolean isAdmin(LoginUser loginUser) {
+        return loginUser != null && UserRoleEnum.of(loginUser.getUserRole()).satisfy(UserRoleEnum.ADMIN);
+    }
+
+    @Override
     public UserVO addUser(UserAddRequest userAddRequest) {
         //校验请求参数
         validateAddRequest(userAddRequest);
@@ -203,10 +227,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
      * @param target 目标用户
      */
     private void validateOperable(User target) {
-        LoginUser operator = AuthUtil.getLoginUser();
-        if(operator == null) {
-            throw new BusinessException(ErrorCode.NOT_LOGIN);
-        }
+        LoginUser operator = requireLoginUser();
         //不能操作自己
         if(target.getId().equals(operator.getUserId())) {
             throw new BusinessException(ErrorCode.PARAM_ERROR, "不能操作自己的账号");

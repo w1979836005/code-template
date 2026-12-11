@@ -6,7 +6,6 @@ import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.gaoqiao.gblog.common.DeleteRequest;
 import com.gaoqiao.gblog.common.ErrorCode;
 import com.gaoqiao.gblog.common.PageResult;
-import com.gaoqiao.gblog.common.UserRoleEnum;
 import com.gaoqiao.gblog.constant.PostConstant;
 import com.gaoqiao.gblog.exception.BusinessException;
 import com.gaoqiao.gblog.model.domain.Post;
@@ -15,8 +14,9 @@ import com.gaoqiao.gblog.model.dto.user.LoginUser;
 import com.gaoqiao.gblog.model.vo.post.PostDetailVO;
 import com.gaoqiao.gblog.model.vo.post.PostVO;
 import com.gaoqiao.gblog.service.PostService;
+import com.gaoqiao.gblog.service.UserService;
 import com.gaoqiao.gblog.mapper.PostMapper;
-import com.gaoqiao.gblog.utils.AuthUtil;
+import jakarta.annotation.Resource;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -35,20 +35,23 @@ import java.util.List;
 public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
     implements PostService{
     /**
+     * 用户服务：登录用户、管理员判定这类用户域逻辑统一走 UserService
+     */
+    @Resource
+    private UserService userService;
+
+    /**
      * 审核开关：打开时提交审核进入待审核；关闭时提交即发布（配置项 gblog.post.audit-enabled）
      */
-    private final boolean auditEnabled;
-
-    public PostServiceImpl(@Value("${gblog.post.audit-enabled:true}") boolean auditEnabled) {
-        this.auditEnabled = auditEnabled;
-    }
+    @Value("${gblog.post.audit-enabled:true}")
+    private boolean auditEnabled;
 
     @Override
     public PostDetailVO addPost(PostAddRequest postAddRequest) {
         //校验请求参数
         validateAddRequest(postAddRequest);
         //发布人从token里取，不信任前端传参
-        LoginUser loginUser = requireLoginUser();
+        LoginUser loginUser = userService.requireLoginUser();
         //构建入库post
         Post post = new Post();
         post.setUserId(loginUser.getUserId());
@@ -87,8 +90,8 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         }
         //查询目标帖子，并校验当前操作者能不能删它
         Post target = getPostById(id);
-        LoginUser operator = requireLoginUser();
-        boolean isAdmin = UserRoleEnum.of(operator.getUserRole()).satisfy(UserRoleEnum.ADMIN);
+        LoginUser operator = userService.requireLoginUser();
+        boolean isAdmin = userService.isAdmin(operator);
         //作者本人可以删自己的，管理员可以删任何人的
         if(!isAdmin && !operator.getUserId().equals(target.getUserId())) {
             throw new BusinessException(ErrorCode.NO_PERMISSION);
@@ -195,7 +198,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         }
         Post exist = getPostById(id);
         //只有作者本人能提交自己的帖子
-        LoginUser loginUser = requireLoginUser();
+        LoginUser loginUser = userService.requireLoginUser();
         if(!loginUser.getUserId().equals(exist.getUserId())) {
             throw new BusinessException(ErrorCode.NO_PERMISSION);
         }
@@ -221,7 +224,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             throw new BusinessException(ErrorCode.PARAM_ERROR, "该帖子不在待审核状态");
         }
         //审核人从token里取
-        LoginUser auditor = requireLoginUser();
+        LoginUser auditor = userService.requireLoginUser();
         Date now = new Date();
         Post updatePost = new Post();
         updatePost.setId(exist.getId());
@@ -283,7 +286,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         queryWrapper.eq(postQueryRequest.getUserId() != null, Post::getUserId, postQueryRequest.getUserId());
         queryWrapper.eq(postQueryRequest.getAllowComment() != null, Post::getAllowComment, postQueryRequest.getAllowComment());
         //管理员可以按内容状态、审核状态、可见性查所有帖子；普通用户和游客只能看前台可见的帖子
-        if(isAdmin()) {
+        if(userService.isAdmin()) {
             queryWrapper.eq(postQueryRequest.getStatus() != null, Post::getStatus, postQueryRequest.getStatus());
             queryWrapper.eq(postQueryRequest.getAuditStatus() != null, Post::getAuditStatus, postQueryRequest.getAuditStatus());
             queryWrapper.eq(postQueryRequest.getVisibility() != null, Post::getVisibility, postQueryRequest.getVisibility());
@@ -315,9 +318,9 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         }
         Post post = getPostById(id);
         //不满足前台可见条件的帖子，只有作者本人和管理员能看
-        LoginUser loginUser = AuthUtil.getLoginUser();
+        LoginUser loginUser = userService.getLoginUser();
         boolean isAuthor = loginUser != null && loginUser.getUserId().equals(post.getUserId());
-        if(!isVisibleToReader(post) && !isAuthor && !isAdmin()) {
+        if(!isVisibleToReader(post) && !isAuthor && !userService.isAdmin()) {
             throw new BusinessException(ErrorCode.NO_PERMISSION);
         }
         PostDetailVO postDetailVO = toDetailVO(post);
@@ -403,27 +406,6 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             throw new BusinessException(ErrorCode.PARAM_ERROR, "帖子不存在");
         }
         return post;
-    }
-
-    /**
-     * 获取当前登录用户（没登录直接抛异常）
-     * @return 当前登录用户
-     */
-    private LoginUser requireLoginUser() {
-        LoginUser loginUser = AuthUtil.getLoginUser();
-        if(loginUser == null) {
-            throw new BusinessException(ErrorCode.NOT_LOGIN);
-        }
-        return loginUser;
-    }
-
-    /**
-     * 当前请求人是不是管理员（未登录按游客处理）
-     * @return 是否管理员
-     */
-    private boolean isAdmin() {
-        LoginUser loginUser = AuthUtil.getLoginUser();
-        return loginUser != null && UserRoleEnum.of(loginUser.getUserRole()).satisfy(UserRoleEnum.ADMIN);
     }
 
     /**

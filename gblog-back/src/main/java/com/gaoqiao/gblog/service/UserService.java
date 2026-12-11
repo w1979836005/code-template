@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.spring.service.IService;
 import com.gaoqiao.gblog.common.DeleteRequest;
 import com.gaoqiao.gblog.common.PageResult;
 import com.gaoqiao.gblog.model.domain.User;
+import com.gaoqiao.gblog.model.dto.user.LoginUser;
 import com.gaoqiao.gblog.model.dto.user.UserAddRequest;
 import com.gaoqiao.gblog.model.dto.user.UserEditorRequest;
 import com.gaoqiao.gblog.model.dto.user.UserLoginRequest;
@@ -50,6 +51,30 @@ public interface UserService extends IService<User> {
      */
     UserVO getCurrentUser(Long userId);
 
+    /**
+     * 获取当前登录用户（未登录返回null）
+     * @return 当前登录用户
+     */
+    LoginUser getLoginUser();
+
+    /**
+     * 获取当前登录用户（未登录直接抛NOT_LOGIN异常）
+     * @return 当前登录用户
+     */
+    LoginUser requireLoginUser();
+
+    /**
+     * 当前请求人是不是管理员（未登录按游客处理）
+     * @return 是否管理员
+     */
+    boolean isAdmin();
+
+    /**
+     * 指定登录用户是不是管理员（为空按游客处理）
+     * @param loginUser 登录用户
+     * @return 是否管理员
+     */
+    boolean isAdmin(LoginUser loginUser);
 
     /**
      * 新增用户

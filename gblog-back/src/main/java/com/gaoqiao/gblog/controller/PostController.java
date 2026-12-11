@@ -2,13 +2,12 @@ package com.gaoqiao.gblog.controller;
 
 import com.gaoqiao.gblog.annotation.AuthCheck;
 import com.gaoqiao.gblog.common.*;
-import com.gaoqiao.gblog.exception.BusinessException;
 import com.gaoqiao.gblog.model.dto.post.*;
 import com.gaoqiao.gblog.model.dto.user.LoginUser;
 import com.gaoqiao.gblog.model.vo.post.PostDetailVO;
 import com.gaoqiao.gblog.model.vo.post.PostVO;
 import com.gaoqiao.gblog.service.PostService;
-import com.gaoqiao.gblog.utils.AuthUtil;
+import com.gaoqiao.gblog.service.UserService;
 import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,6 +19,9 @@ import org.springframework.web.bind.annotation.*;
 public class PostController {
     @Resource
     private PostService postService;
+
+    @Resource
+    private UserService userService;
 
     /**
      * 新增帖子（登录都可以发布，可保存草稿或提交审核）
@@ -66,10 +68,7 @@ public class PostController {
     @AuthCheck(userRole = UserRoleEnum.USER)
     public BaseResponse<PostDetailVO> editorPost(@RequestBody PostEditorRequest postEditorRequest) {
         //当前登录用户id从token里取，不信任前端传参
-        LoginUser loginUser = AuthUtil.getLoginUser();
-        if(loginUser == null) {
-            throw new BusinessException(ErrorCode.NOT_LOGIN);
-        }
+        LoginUser loginUser = userService.requireLoginUser();
         PostDetailVO postDetailVO = postService.editorPost(loginUser.getUserId(), postEditorRequest);
         return ResultUtil.success(postDetailVO);
     }
