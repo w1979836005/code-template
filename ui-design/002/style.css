@@ -1631,3 +1631,203 @@ body.night .link-card { border-color: rgba(255, 255, 255, 0.12); }
   .link-ava { width: 42px; height: 42px; font-size: 17px; }
   .link-body strong { font-size: 15.5px; }
 }
+/* =========================================================
+   留言页（guestbook.html）
+   ========================================================= */
+.msg-page .page { padding-top: 22px; }
+.msg-main { min-width: 0; }
+
+/* ---------------- 留言表单 ---------------- */
+.msg-form { gap: 0; }
+.msg-form h3 { margin-bottom: 14px; }
+
+.msg-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.msg-field { display: flex; flex-direction: column; gap: 6px; }
+.msg-field > span {
+  font-size: 12.5px;
+  letter-spacing: 0.08em;
+  color: var(--faint);
+}
+.msg-field > span em { font-style: normal; opacity: 0.8; }
+
+.msg-field input,
+.msg-field textarea {
+  width: 100%;
+  padding: 10px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14.5px;
+  outline: none;
+  transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+}
+body.night .msg-field input,
+body.night .msg-field textarea { background: rgba(255, 255, 255, 0.06); }
+.msg-field input::placeholder,
+.msg-field textarea::placeholder { color: var(--faint); }
+.msg-field input:focus,
+.msg-field textarea:focus {
+  border-color: rgba(0, 174, 236, 0.5);
+  box-shadow: 0 0 0 3px rgba(0, 174, 236, 0.14);
+  background: #fff;
+}
+body.night .msg-field input:focus,
+body.night .msg-field textarea:focus { background: rgba(255, 255, 255, 0.1); }
+
+.msg-area { margin-top: 14px; }
+.msg-field textarea { min-height: 108px; line-height: 1.8; resize: vertical; }
+
+.msg-foot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.msg-tip {
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--faint);
+}
+.msg-tip.is-ok { color: var(--accent-2-deep); }
+.msg-foot .btn-mail { margin-top: 0; border: none; cursor: pointer; font-family: inherit; }
+
+/* ---------------- 留言列表 ---------------- */
+.msg-list-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 44px;
+  margin: 26px 4px 12px;
+}
+.msg-list-head h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  color: var(--ink);
+}
+.msg-list-head h2 em {
+  font-style: normal;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  color: var(--faint);
+}
+
+.msg-list { display: flex; flex-direction: column; gap: 12px; }
+
+.msg-item {
+  display: flex;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: var(--radius);
+  background: var(--paper);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: var(--shadow);
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
+  backdrop-filter: blur(16px) saturate(130%);
+  animation: msg-in 0.5s var(--ease) backwards;
+  animation-delay: calc(var(--i, 0) * 45ms);
+  transition: transform 0.4s var(--ease), box-shadow 0.4s;
+}
+@keyframes msg-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes msg-pop {
+  from { opacity: 0; transform: translateY(-8px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+body.night .msg-item { border-color: rgba(255, 255, 255, 0.12); }
+.msg-item:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+.msg-item.is-hidden { display: none; }
+.msg-item.is-new { animation: msg-pop 0.7s var(--ease) both; }
+
+.msg-ava {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(150deg, #4fd0f5, #00a1d6);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.32);
+}
+.msg-item:nth-child(4n + 2) .msg-ava { background: linear-gradient(150deg, #6ce7bf, #12b98c); }
+.msg-item:nth-child(4n + 3) .msg-ava { background: linear-gradient(150deg, #7fa8ff, #4f6fe0); }
+.msg-item:nth-child(4n) .msg-ava { background: linear-gradient(150deg, #ffcf8a, #e59a44); }
+
+.msg-body { flex: 1; min-width: 0; }
+.msg-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+.msg-head b { font-size: 15px; font-weight: 700; letter-spacing: 0.02em; }
+.msg-head time { font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.msg-text {
+  font-size: 15px;
+  line-height: 1.9;
+  color: var(--muted);
+  word-break: break-word;
+}
+.msg-reply {
+  margin-top: 8px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border-left: 2px solid rgba(0, 174, 236, 0.4);
+  background: rgba(0, 174, 236, 0.07);
+  font-size: 14px;
+  line-height: 1.85;
+  color: var(--muted);
+  word-break: break-word;
+}
+body.night .msg-reply { background: rgba(0, 174, 236, 0.12); }
+.msg-reply b { margin-right: 6px; font-weight: 600; color: var(--brand-deep); }
+
+/* ---------------- 留言须知 ---------------- */
+.rule-list { display: flex; flex-direction: column; gap: 8px; }
+.rule-list li {
+  position: relative;
+  padding-left: 14px;
+  font-size: 14px;
+  line-height: 1.85;
+  color: var(--muted);
+}
+.rule-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.72em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(0, 174, 236, 0.7);
+}
+
+@media (max-width: 900px) {
+  .msg-fields { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .msg-item { padding: 14px 15px; gap: 12px; }
+  .msg-ava { width: 36px; height: 36px; font-size: 15px; border-radius: 10px; }
+  .msg-list-head { height: auto; margin-top: 22px; }
+  .msg-foot { flex-direction: column; align-items: stretch; }
+  .msg-foot .btn-mail { justify-content: center; }
+}
