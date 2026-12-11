@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>留言 · 柿子湾笔记</title>
+<meta name="description" content="柿子湾笔记的留言板：说点什么，我都会看。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="msg-page">
+
+<!--SCENE-->
+
+<!-- ============ 顶栏 ============ -->
+<header class="site-head" id="siteHead">
+  <div class="head-inner">
+    <a class="logo" href="index.html">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="6" r="3"/><circle cx="16" cy="6" r="3"/><circle cx="8" cy="14" r="3"/><circle cx="16" cy="14" r="3"/></svg>
+      <span>柿子湾笔记</span>
+    </a>
+
+    <nav class="menu" aria-label="主导航">
+      <a href="index.html">
+        <svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9H4z"/></svg>首页
+      </a>
+      <a href="archive.html">
+        <svg viewBox="0 0 24 24"><path d="M5 5h14v14H5z"/><path d="M9 5v14M13 9h4M13 13h4"/></svg>归档
+      </a>
+      <a href="category.html">
+        <svg viewBox="0 0 24 24"><path d="M4 6h6l2 2h8v10H4z"/></svg>分类
+      </a>
+      <a href="tag.html">
+        <svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7-4 4-4-3-4 3z"/><circle cx="12" cy="17" r="2"/></svg>标签
+      </a>
+      <a href="links.html">
+        <svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3"/><circle cx="16" cy="10" r="2.4"/><path d="M3.5 19c1-3 3-4.4 5.5-4.4S13.5 16 14.5 19"/></svg>友链
+      </a>
+      <a href="guestbook.html" class="on">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 9v.5M12 12.5V16"/></svg>留言
+      </a>
+    </nav>
+
+    <div class="tools">
+      <label class="search-mini">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+        <input id="searchMini" type="search" placeholder="在留言里找…" aria-label="搜索留言">
+      </label>
+      <button class="tool-btn" id="themeBtn" type="button" aria-label="切换夜间纸色">
+        <svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+      </button>
+      <button class="tool-btn" type="button" aria-label="个人主页">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1-3.6 3.6-5.4 7-5.4s6 1.8 7 5.4"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <div class="page">
+
+    <!-- ============ 留言页首 ============ -->
+    <section class="arc-hero">
+      <p class="arc-kicker"><span>Guestbook</span><span>8 条留言</span><span>都已看过</span></p>
+      <h1 class="arc-title">留言 <em>Guestbook</em></h1>
+      <p class="arc-sub">说点什么吧，好话坏话都可以；我都会读完，慢慢回。</p>
+    </section>
+
+    <div class="layout">
+
+      <!-- ---------- 左：留言表单 + 留言列表 ---------- -->
+      <section class="msg-main">
+
+        <form class="panel msg-form" id="msgForm" novalidate>
+          <h3><svg viewBox="0 0 24 24"><path d="M20 12a7 7 0 0 1-7 7H8l-4 3v-4.5A7 7 0 0 1 13 5a7 7 0 0 1 7 7z"/></svg>写一句</h3>
+
+          <div class="msg-fields">
+            <label class="msg-field">
+              <span>昵称</span>
+              <input id="msgName" name="name" type="text" maxlength="20" placeholder="怎么称呼你" autocomplete="nickname">
+            </label>
+            <label class="msg-field">
+              <span>邮箱 <em>不会公开</em></span>
+              <input id="msgMail" name="mail" type="email" placeholder="可选，用于回信" autocomplete="email">
+            </label>
+          </div>
+
+          <label class="msg-field msg-area">
+            <span>留言 <em id="msgCount">0 / 200</em></span>
+            <textarea id="msgText" name="text" rows="4" maxlength="200" placeholder="最近在读什么？或者只是路过，也留一句。"></textarea>
+          </label>
+
+          <div class="msg-foot">
+            <span class="msg-tip" id="msgTip">本地演示：发布后先显示在这台设备上，不会上传。</span>
+            <button class="btn-mail" type="submit">发布留言</button>
+          </div>
+        </form>
+
+        <div class="msg-list-head">
+          <h2 id="msgListTitle">全部留言<em id="msgListCount">8 条</em></h2>
+          <span class="arc-line" aria-hidden="true"></span>
+        </div>
+
+        <ul class="msg-list" id="msgList">
+
+          <li class="msg-item">
+            <span class="msg-ava" aria-hidden="true">晚</span>
+            <div class="msg-body">
+              <p class="msg-head"><b>晚风</b><time datetime="2026-06-08T21:14">2026-06-08 21:14</time></p>
+              <p class="msg-text">从这里点进来，看到那条慢慢流的河，就住下了。祝好。</p>
+              <p class="msg-reply"><b>阿榆</b>谢谢你来。那条河其实画了三遍才定稿，被你看见真好。</p>
+            </div>
+          </li>
+
+          <li class="msg-item">
+            <span class="msg-ava yes" aria-hidden="true">半</span>
+            <div class="msg-body">
+              <p class="msg-head"><b>半山</b><time datetime="2026-06-05T10:32">2026-06-05 10:32</time></p>
+              <p class="msg-text">排版很舒服，尤其是行高。请问用的是哪款黑体？想抄作业。</p>
+            </div>
+          </li>
+
+          <li class="msg-item">
+            <span class="msg-ava" aria-hidden="true">木</span>
+            <div class="msg-body">
+              <p class="msg-head"><b>木鱼</b><time datetime="2026-06-01T23:47">2026-06-01 23:47</time></p>
+              <p class="msg-text">木鱼来了。看你说删掉七个插件那段，笑出声，我也删过。</p>
+            </div>
+          </li>
+
+          <li class="msg-item">
+            <span class="msg-ava warn" aria-hidden="true">云</span>
+            <div class="msg-body">
+              <p class="msg-head"><b>云边</b><time datetime="2026-05-27T08:05">2026-05-27 08:05</time></p>
+              <p class="msg-text">山里信号不好，但每次下山都会来翻两页。</p>
+            </div>
+          </li>
