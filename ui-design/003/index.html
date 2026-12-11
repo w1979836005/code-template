@@ -7,261 +7,474 @@
 <meta name="description" content="一本独立小刊物式博客：写点不被算法喜欢的东西。">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-poems="bias">
 
-<!-- 顶部滚动条 -->
-<div class="ticker" aria-hidden="true">
-  <div class="ticker-track">
-    <span>偏见 · 独立写作</span><span>不追热点</span><span>每月一期</span><span>反常规实验</span>
-    <span>偏见 · 独立写作</span><span>不追热点</span><span>每月一期</span><span>反常规实验</span>
-    <span>偏见 · 独立写作</span><span>不追热点</span><span>每月一期</span><span>反常规实验</span>
-  </div>
+<!-- 图标库（供 <use> 复用） -->
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M4 6h6l2 2h8v10H4z"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7-4 4-4-3-4 3z"/><circle cx="12" cy="17" r="2"/></symbol>
+  <symbol id="i-cmt" viewBox="0 0 24 24"><path d="M20 12a7 7 0 0 1-7 7H8l-4 3v-4.5A7 7 0 0 1 13 5a7 7 0 0 1 7 7z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1-3.6 3.6-5.4 7-5.4s6 1.8 7 5.4"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9H4z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5h7v15H4z"/><path d="M13 5h7v15h-7z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><circle cx="9" cy="9" r="3"/><circle cx="16" cy="10" r="2.4"/><path d="M3.5 19c1-3 3-4.4 5.5-4.4S13.5 16 14.5 19"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M4 7.5l8 5.5 8-5.5"/></symbol>
+  <symbol id="i-rss" viewBox="0 0 24 24"><path d="M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14"/><circle cx="6" cy="18" r="1.6" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-gh" viewBox="0 0 24 24"><path d="M9 19c-4 1.3-4-2.2-5.5-2.8M15 21v-3.4c0-1 .1-1.4-.5-2 2.3-.3 4.5-1.2 4.5-5.2a4 4 0 0 0-1.1-2.8 3.7 3.7 0 0 0-.1-2.8s-1-.3-3.3 1.3a11 11 0 0 0-5.8 0C6.4 4.5 5.4 4.8 5.4 4.8a3.7 3.7 0 0 0-.1 2.8A4 4 0 0 0 4.2 10.4c0 4 2.2 4.9 4.5 5.2-.6.6-.6 1.2-.5 2V21"/></symbol>
+  <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V6M6 12l6-6 6 6"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 32 32"><path d="M32 4l-8 8 4 12-12-8-12 8 4-12-8-8"/></symbol>
+  <symbol id="i-quote" viewBox="0 0 24 24"><path d="M9 7H5v6h4c0 3-1 4-3 5M19 7h-4v6h4c0 3-1 4-3 5"/></symbol>
+</svg>
+
+<div class="scene" aria-hidden="true">
+  <svg class="scene-art" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#1f4f7d"/>
+        <stop offset="0.30" stop-color="#3c7cb0"/>
+        <stop offset="0.56" stop-color="#7fb0d1"/>
+        <stop offset="0.76" stop-color="#bcdcea"/>
+        <stop offset="1" stop-color="#e2f2f8"/>
+      </linearGradient>
+      <radialGradient id="sunGlow">
+        <stop offset="0" stop-color="#eaf9ff" stop-opacity="0.9"/>
+        <stop offset="0.38" stop-color="#bde6fb" stop-opacity="0.5"/>
+        <stop offset="1" stop-color="#8fd4f5" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#b8d6e4"/>
+        <stop offset="0.18" stop-color="#7aa2ba"/>
+        <stop offset="0.55" stop-color="#35607a"/>
+        <stop offset="1" stop-color="#123247"/>
+      </linearGradient>
+      <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#d9eef8" stop-opacity="0"/>
+        <stop offset="1" stop-color="#cbe8f6" stop-opacity="0.72"/>
+      </linearGradient>
+      <linearGradient id="refl" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#c9edff" stop-opacity="0.7"/>
+        <stop offset="1" stop-color="#c9edff" stop-opacity="0"/>
+      </linearGradient>
+      <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22"/></filter>
+      <filter id="soft2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+      <filter id="soft3" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter>
+    </defs>
+
+    <!-- 天空 -->
+    <rect width="1600" height="900" fill="url(#sky)"/>
+
+    <!-- 天光 -->
+    <circle cx="1090" cy="540" r="420" fill="url(#sunGlow)"/>
+    <circle cx="1090" cy="540" r="46" fill="#f2fcff" opacity="0.9" filter="url(#soft3)"/>
+
+    <!-- 云 -->
+    <g fill="#eef8fd" opacity="0.8" filter="url(#soft2)">
+      <ellipse cx="250" cy="128" rx="230" ry="46"/>
+      <ellipse cx="392" cy="104" rx="150" ry="38"/>
+      <ellipse cx="120" cy="160" rx="150" ry="34"/>
+      <ellipse cx="760" cy="196" rx="180" ry="36"/>
+      <ellipse cx="880" cy="172" rx="120" ry="30"/>
+      <ellipse cx="1380" cy="286" rx="220" ry="40"/>
+      <ellipse cx="1240" cy="252" rx="140" ry="30"/>
+    </g>
+    <g fill="#a9d5ec" opacity="0.55" filter="url(#soft2)">
+      <ellipse cx="320" cy="176" rx="200" ry="26"/>
+      <ellipse cx="1010" cy="300" rx="220" ry="30"/>
+      <ellipse cx="1330" cy="332" rx="180" ry="26"/>
+      <ellipse cx="620" cy="238" rx="150" ry="20"/>
+    </g>
+    <g fill="#f0fbff" opacity="0.55" filter="url(#soft)">
+      <ellipse cx="1090" cy="520" rx="330" ry="90"/>
+    </g>
+
+    <!-- 远山 -->
+    <path d="M0 520 L150 462 L300 508 L470 448 L640 512 L820 470 L1000 516 L1180 462 L1360 512 L1500 476 L1600 512 L1600 600 L0 600 Z"
+          fill="#5f88a4" opacity="0.42" filter="url(#soft3)"/>
+    <path d="M0 560 L200 518 L400 556 L600 512 L820 558 L1040 520 L1260 560 L1450 522 L1600 556 L1600 620 L0 620 Z"
+          fill="#4a728f" opacity="0.34" filter="url(#soft3)"/>
+
+    <!-- 薄雾 -->
+    <rect y="450" width="1600" height="200" fill="url(#haze)"/>
+
+    <!-- 左岸屋群 -->
+    <g fill="#22405a" opacity="0.9">
+      <path d="M0 640 V516 L24 516 L24 470 L96 470 L96 508 L150 508 V640 Z"/>
+      <path d="M18 470 L60 432 L102 470 Z"/>
+      <path d="M158 640 V536 L186 536 L186 492 L272 492 L272 528 L312 528 V640 Z"/>
+      <path d="M180 492 L228 452 L276 492 Z"/>
+      <path d="M330 640 V470 L362 470 L362 428 L470 428 L470 468 L508 468 V640 Z"/>
+      <path d="M354 428 L416 382 L478 428 Z"/>
+    </g>
+
+    <!-- 右岸屋群 -->
+    <g fill="#1d3a52" opacity="0.92">
+      <path d="M1010 640 V500 L1042 500 L1042 452 L1160 452 L1160 496 L1200 496 V640 Z"/>
+      <path d="M1034 452 L1100 404 L1166 452 Z"/>
+      <path d="M1206 640 V436 L1246 436 L1246 388 L1388 388 L1388 430 L1428 430 V640 Z"/>
+      <path d="M1238 388 L1316 336 L1394 388 Z"/>
+      <path d="M1436 640 V470 L1464 470 L1464 426 L1580 426 L1580 464 L1600 464 V640 Z"/>
+      <path d="M1458 426 L1522 382 L1586 426 Z"/>
+    </g>
+
+    <!-- 窗与灯 -->
+    <g fill="#a9e8ff" opacity="0.92">
+      <rect x="40" y="492" width="26" height="30"/>
+      <rect x="106" y="532" width="26" height="30"/>
+      <rect x="206" y="512" width="24" height="28"/>
+      <rect x="252" y="552" width="24" height="28"/>
+      <rect x="384" y="452" width="28" height="32"/>
+      <rect x="440" y="500" width="26" height="30"/>
+      <rect x="1064" y="476" width="26" height="30"/>
+      <rect x="1130" y="520" width="26" height="30"/>
+      <rect x="1268" y="412" width="28" height="32"/>
+      <rect x="1330" y="470" width="26" height="30"/>
+      <rect x="1486" y="450" width="24" height="28"/>
+      <rect x="1540" y="500" width="24" height="28"/>
+    </g>
+    <g fill="#ffd98a" opacity="0.85">
+      <circle cx="150" cy="556" r="7"/>
+      <circle cx="1200" cy="536" r="7"/>
+      <circle cx="508" cy="518" r="6"/>
+    </g>
+
+    <!-- 岸线 -->
+    <rect y="636" width="1600" height="8" fill="#7e97a6" opacity="0.8"/>
+
+    <!-- 水面 -->
+    <rect y="644" width="1600" height="256" fill="url(#water)"/>
+    <ellipse cx="1090" cy="700" rx="150" ry="70" fill="url(#refl)"/>
+
+    <!-- 倒影 -->
+    <g fill="#0f2a3c" opacity="0.34" filter="url(#soft3)">
+      <rect x="330" y="646" width="178" height="86"/>
+      <rect x="1206" y="646" width="222" height="96"/>
+      <rect x="1436" y="646" width="164" height="74"/>
+      <rect x="158" y="646" width="154" height="66"/>
+    </g>
+
+    <!-- 桥与船 -->
+    <g fill="#16313f" opacity="0.94">
+      <path d="M566 646 Q800 536 1034 646 L1034 660 Q800 556 566 660 Z"/>
+      <path d="M596 626 Q800 528 1004 626 L1004 634 Q800 544 596 634 Z" opacity="0.6"/>
+      <path d="M880 646 L1120 646 L1096 692 L900 692 Z"/>
+      <rect x="930" y="600" width="120" height="48"/>
+      <rect x="952" y="574" width="8" height="30"/>
+    </g>
+    <g fill="#a9e8ff" opacity="0.85">
+      <rect x="944" y="614" width="16" height="18"/>
+      <rect x="972" y="614" width="16" height="18"/>
+      <rect x="1000" y="614" width="16" height="18"/>
+    </g>
+
+    <!-- 波光 -->
+    <g stroke="#e9f8ff" stroke-width="3" stroke-linecap="round" opacity="0.26">
+      <path d="M240 706 H420"/><path d="M320 736 H500"/><path d="M160 772 H320"/>
+      <path d="M700 690 H880"/><path d="M780 724 H960"/><path d="M620 764 H800"/>
+      <path d="M1180 712 H1380"/><path d="M1080 748 H1260"/><path d="M1260 788 H1460"/>
+    </g>
+    <g stroke="#a9e8ff" stroke-width="4" stroke-linecap="round" opacity="0.4">
+      <path d="M1010 686 H1170"/><path d="M1040 714 H1200"/><path d="M1070 742 H1190"/>
+    </g>
+
+    <!-- 前景 -->
+    <g fill="#0d2233" opacity="0.45" filter="url(#soft3)">
+      <path d="M0 900 C40 800 56 754 66 720 L86 726 C76 776 60 830 44 900 Z"/>
+      <path d="M1600 900 C1580 806 1560 762 1540 726 L1558 720 C1580 772 1596 828 1600 900 Z"/>
+      <path d="M0 116 C120 92 196 130 268 172 C196 156 120 140 0 150 Z" opacity="0.6"/>
+    </g>
+  </svg>
+  <div class="scene-veil"></div>
 </div>
 
-<!-- 刊头 -->
-<header class="masthead">
-  <a class="wordmark" href="#top">
-    <span class="wm-cn">偏见</span>
-    <span class="wm-en">BIAS<br>N°07</span>
-  </a>
+<!-- ============ 顶栏 ============ -->
+<header class="site-head" id="siteHead">
+  <div class="head-inner">
+    <a class="logo" href="#top">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="6" r="3"/><circle cx="16" cy="6" r="3"/><circle cx="8" cy="14" r="3"/><circle cx="16" cy="14" r="3"/></svg>
+      <span>偏见</span><em class="logo-en">BIAS · N°07</em>
+    </a>
 
-  <nav class="menu" aria-label="主导航">
-    <a href="#index" class="is-on"><i>01</i>目录</a>
-    <a href="#notes"><i>02</i>手记</a>
-    <a href="#notes"><i>03</i>清单</a>
-    <a href="#colophon"><i>04</i>关于</a>
-  </nav>
+    <nav class="menu" aria-label="主导航">
+      <a href="#feed" class="on"><svg viewBox="0 0 24 24"><use href="#i-list"/></svg>目录</a>
+      <a href="#feed"><svg viewBox="0 0 24 24"><use href="#i-book"/></svg>手记</a>
+      <a href="#feed"><svg viewBox="0 0 24 24"><use href="#i-tag"/></svg>清单</a>
+      <a href="#foot"><svg viewBox="0 0 24 24"><use href="#i-link"/></svg>关于</a>
+    </nav>
 
-  <div class="tools">
-    <span class="today" id="today">--</span>
-    <button class="invert-btn" id="invertBtn" type="button" aria-pressed="false">
-      <span class="ib-dot" aria-hidden="true"></span>反色
-    </button>
+    <div class="tools">
+      <label class="search-mini">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="searchMini" type="search" placeholder="搜索本期…" aria-label="搜索文章">
+      </label>
+      <button class="tool-btn" id="themeBtn" type="button" aria-label="切换夜间纸色">
+        <svg viewBox="0 0 24 24"><use href="#i-moon"/></svg>
+      </button>
+    </div>
   </div>
 </header>
 
 <main id="top">
 
-  <!-- ============ 头条 ============ -->
-  <section class="lead">
-    <div class="lead-main">
-      <p class="kicker"><span>Issue 07</span><span>2026 · 夏</span><span>纸本 / 电子同步</span></p>
+  <!-- ============ 启动页：全屏 + 打字机 ============ -->
+  <section class="intro" id="intro">
+    <div class="intro-inner">
+      <p class="intro-kicker">
+        <span>Issue 07</span><span>2026 · 夏</span><span>纸本 · 电子同步</span>
+      </p>
 
-      <h1>
-        写点<span class="hl">不被算法</span><br>
-        喜欢的东西
+      <h1 class="intro-title">
+        <span class="typed" id="typed"></span><i class="caret" aria-hidden="true"></i>
       </h1>
 
-      <p class="lead-sub">
-        这里没有「猜你喜欢」，也没有信息流。只有一期一期的文字，
-        关于代码、城市、以及怎么把日子过得慢一点。
+      <p class="intro-poem-by" id="poemBy" aria-live="polite"></p>
+
+      <p class="intro-sub">
+        一期一期地写，不追热点，也不赶进度。<br>
+        关于代码、城市，以及怎么把日子过得慢一点。
       </p>
 
-      <div class="lead-actions">
-        <a class="btn-solid" href="#index">进入目录 <span aria-hidden="true">↓</span></a>
-        <a class="btn-ghost" href="#colophon">关于本刊</a>
+      <div class="intro-meta">
+        <span>偏见</span>
+        <span class="dot"></span>
+        <span>已出 7 期</span>
       </div>
     </div>
 
-    <aside class="lead-aside">
-      <div class="sticker" aria-hidden="true">反<br>常<br>规</div>
-      <dl class="facts">
-        <div><dt>本期文章</dt><dd>06</dd></div>
-        <div><dt>总字数</dt><dd>28<span>k</span></dd></div>
-        <div><dt>更新频率</dt><dd>月更</dd></div>
-        <div><dt>广告</dt><dd>0</dd></div>
-      </dl>
-      <p class="aside-note">
-        「一篇文章最好的命运，是被一个人在某个下午认真地读完，而不是被十万个人划过。」
-      </p>
-    </aside>
+    <a class="intro-scroll" href="#feed">
+      <span class="mouse" aria-hidden="true"><i></i></span>
+      向下滑动，翻开本期
+    </a>
+
+    <div class="intro-wave" aria-hidden="true"></div>
   </section>
 
-  <!-- ============ 目录 ============ -->
-  <section class="index" id="index">
-    <div class="index-head">
-      <h2>目录 <em>Index</em></h2>
-      <div class="index-tools">
-        <div class="views" role="group" aria-label="视图切换">
-          <button class="view-btn is-on" data-view="list" type="button" aria-label="列表视图">
-            <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-          </button>
-          <button class="view-btn" data-view="grid" type="button" aria-label="网格视图">
-            <svg viewBox="0 0 24 24"><path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z"/></svg>
-          </button>
-        </div>
-        <span class="count">共 6 篇</span>
-      </div>
+  <!-- ============ 首页：左目录 + 右列表 ============ -->
+  <div class="page">
+
+    <div class="quote-bar">
+      <span class="pin" aria-hidden="true"><svg viewBox="0 0 32 32"><use href="#i-pin"/></svg></span>
+      <p>一篇文章最好的命运，是被一个人在某个下午认真地读完。<span class="quote-fade">—— 本期编者按</span></p>
+      <a class="quote-link" href="#feed">开始读
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev-r"/></svg>
+      </a>
     </div>
 
-    <ol class="rows" id="rows">
+    <div class="toc-layout">
 
-      <li class="row" data-cat="随笔">
-        <a class="row-main" href="#">
-          <span class="thumb" aria-hidden="true"></span>
-          <span class="no">01</span>
-          <h3>写点不被算法喜欢的东西</h3>
-          <span class="cat">随笔</span>
-          <span class="date">2026.06.12</span>
-          <span class="len">7′</span>
-        </a>
-        <div class="row-more">
-          <div>
-            <p>第一篇写给自己的稿子。为什么明明知道什么标题容易爆，却还是想写点别的？关于表达欲、注意力，和一点点固执。</p>
-            <span class="more-link">继续阅读 →</span>
+      <!-- 左：目录 -->
+      <aside class="toc">
+        <section class="panel">
+          <h3><svg viewBox="0 0 24 24"><use href="#i-list"/></svg>目录 <em class="panel-en">Index</em></h3>
+          <ol class="toc-list">
+            <li><a href="#r1"><i>01</i>写点不被算法喜欢的东西<em>随笔</em></a></li>
+            <li><a href="#r2"><i>02</i>一个博客需要多少个依赖<em>前端</em></a></li>
+            <li><a href="#r3"><i>03</i>我把手机锁进抽屉，三十天<em>生活</em></a></li>
+            <li><a href="#r4"><i>04</i>关于「好看」与「有用」<em>设计</em></a></li>
+            <li><a href="#r5"><i>05</i>在县城开一家书店的可行性<em>观察</em></a></li>
+            <li><a href="#r6"><i>06</i>把 CSS 当作排版工具<em>前端</em></a></li>
+          </ol>
+        </section>
+
+        <section class="panel info">
+          <h3><svg viewBox="0 0 24 24"><use href="#i-book"/></svg>本期数字</h3>
+          <ul class="info-list">
+            <li><span>本期文章</span><b>06</b></li>
+            <li><span>本月字数</span><b>28k</b></li>
+            <li><span>更新频率</span><b>月更</b></li>
+            <li><span>广告</span><b>0</b></li>
+            <li><span>运行天数</span><b id="runDays">1,228</b></li>
+          </ul>
+        </section>
+
+        <section class="panel tags">
+          <h3><svg viewBox="0 0 24 24"><use href="#i-tag"/></svg>标签</h3>
+          <div class="tag-cloud" id="tagCloud">
+            <button type="button" data-tag="随笔">随笔</button>
+            <button type="button" data-tag="前端">前端</button>
+            <button type="button" data-tag="生活">生活</button>
+            <button type="button" data-tag="设计">设计</button>
+            <button type="button" data-tag="观察">观察</button>
+            <button type="button" data-tag="排版">排版</button>
+          </div>
+        </section>
+      </aside>
+
+      <!-- 右：行式列表 -->
+      <section class="feed" id="feed">
+        <div class="feed-head">
+          <h1>本期手记 <em>Contents</em></h1>
+          <div class="sort">
+            <button class="sort-btn on" data-tag="all" type="button">全部</button>
+            <button class="sort-btn" data-tag="随笔" type="button">随笔</button>
+            <button class="sort-btn" data-tag="前端" type="button">前端</button>
+            <button class="sort-btn" data-tag="生活" type="button">生活</button>
+            <button class="sort-btn" data-tag="设计" type="button">设计</button>
           </div>
         </div>
-      </li>
 
-      <li class="row" data-cat="前端">
-        <a class="row-main" href="#">
-          <span class="thumb" aria-hidden="true"></span>
-          <span class="no">02</span>
-          <h3>一个博客需要多少个依赖？答案是零</h3>
-          <span class="cat">前端</span>
-          <span class="date">2026.05.30</span>
-          <span class="len">11′</span>
-        </a>
-        <div class="row-more">
-          <div>
-            <p>把 node_modules 删干净之后，我发现一个纯 HTML / CSS / JS 的站点，打开速度是 0.4 秒。记录一次彻底的减法实验。</p>
-            <span class="more-link">继续阅读 →</span>
-          </div>
+        <div class="rows" id="cards">
+
+          <article class="row" id="r1" data-tags="随笔 2026">
+            <span class="row-no">01</span>
+            <div class="row-main">
+              <h2><a href="#">写点不被算法喜欢的东西</a></h2>
+              <p class="meta">
+                <span><svg viewBox="0 0 24 24"><use href="#i-cal"/></svg>2026-06-12</span>
+                <span><svg viewBox="0 0 24 24"><use href="#i-folder"/></svg>随笔</span>
+                <span class="len">7′</span>
+              </p>
+              <p class="excerpt">第一篇写给自己的稿子。为什么明明知道什么标题容易爆，却还是想写点别的？关于表达欲、注意力，和一点点固执。</p>
+              <a class="more" href="#">继续阅读 <svg viewBox="0 0 24 24"><use href="#i-chev-r"/></svg></a>
+            </div>
+          </article>
+
+          <article class="row" id="r2" data-tags="前端 2026">
+            <span class="row-no">02</span>
+            <div class="row-main">
+              <h2><a href="#">一个博客需要多少个依赖？答案是零</a></h2>
+              <p class="meta">
+                <span><svg viewBox="0 0 24 24"><use href="#i-cal"/></svg>2026-05-30</span>
+                <span><svg viewBox="0 0 24 24"><use href="#i-folder"/></svg>前端</span>
+                <span class="len">11′</span>
+              </p>
+              <p class="excerpt">把 node_modules 删干净之后，我发现一个纯 HTML / CSS / JS 的站点，打开速度是 0.4 秒。记录一次彻底的减法实验。</p>
+              <a class="more" href="#">继续阅读 <svg viewBox="0 0 24 24"><use href="#i-chev-r"/></svg></a>
+            </div>
+          </article>
+
+          <article class="row" id="r3" data-tags="生活 2026">
+            <span class="row-no">03</span>
+            <div class="row-main">
+              <h2><a href="#">我把手机锁进抽屉，三十天</a></h2>
+              <p class="meta">
+                <span><svg viewBox="0 0 24 24"><use href="#i-cal"/></svg>2026-05-11</span>
+                <span><svg viewBox="0 0 24 24"><use href="#i-folder"/></svg>生活</span>
+                <span class="len">9′</span>
+              </p>
+              <p class="excerpt">预期中的顿悟没有来，来的是一阵阵无聊。而无聊，恰好是这些年来最稀缺的东西。</p>
+              <a class="more" href="#">继续阅读 <svg viewBox="0 0 24 24"><use href="#i-chev-r"/></svg></a>
+            </div>
+          </article>
+
+          <article class="row" id="r4" data-tags="设计 2026">
+            <span class="row-no">04</span>
+            <div class="row-main">
+              <h2><a href="#">关于「好看」与「有用」的争论</a></h2>
+              <p class="meta">
+                <span><svg viewBox="0 0 24 24"><use href="#i-cal"/></svg>2026-04-22</span>
+                <span><svg viewBox="0 0 24 24"><use href="#i-folder"/></svg>设计</span>
+                <span class="len">13′</span>
+              </p>
+              <p class="excerpt">甲方要转化率，作者要气质。这两件事真的对立吗？我把同一个页面做了四个版本，用眼睛投票。</p>
+              <a class="more" href="#">继续阅读 <svg viewBox="0 0 24 24"><use href="#i-chev-r"/></svg></a>
+            </div>
+          </article>
+
+          <article class="row" id="r5" data-tags="观察 2026">
+            <span class="row-no">05</span>
+            <div class="row-main">
+              <h2><a href="#">在县城开一家书店的可行性</a></h2>
+              <p class="meta">
+                <span><svg viewBox="0 0 24 24"><use href="#i-cal"/></svg>2026-03-09</span>
+                <span><svg viewBox="0 0 24 24"><use href="#i-folder"/></svg>观察</span>
+                <span class="len">16′</span>
+              </p>
+              <p class="excerpt">我走访了七家独立书店，记下租金、客流、选书逻辑，以及老板们不愿意算的那笔账。</p>
+              <a class="more" href="#">继续阅读 <svg viewBox="0 0 24 24"><use href="#i-chev-r"/></svg></a>
+            </div>
+          </article>
+
+          <article class="row" id="r6" data-tags="前端 排版 2025">
+            <span class="row-no">06</span>
+            <div class="row-main">
+              <h2><a href="#">把 CSS 当作排版工具，而不是布局工具</a></h2>
+              <p class="meta">
+                <span><svg viewBox="0 0 24 24"><use href="#i-cal"/></svg>2026-02-17</span>
+                <span><svg viewBox="0 0 24 24"><use href="#i-folder"/></svg>前端</span>
+                <span class="len">8′</span>
+              </p>
+              <p class="excerpt">字距、行高、悬挂标点、双栏对齐——中文排版里那些只能靠 CSS 一点点抠出来的呼吸感。</p>
+              <a class="more" href="#">继续阅读 <svg viewBox="0 0 24 24"><use href="#i-chev-r"/></svg></a>
+            </div>
+          </article>
+
         </div>
-      </li>
 
-      <li class="row" data-cat="生活">
-        <a class="row-main" href="#">
-          <span class="thumb" aria-hidden="true"></span>
-          <span class="no">03</span>
-          <h3>我把手机锁进抽屉，三十天</h3>
-          <span class="cat">生活</span>
-          <span class="date">2026.05.11</span>
-          <span class="len">9′</span>
-        </a>
-        <div class="row-more">
-          <div>
-            <p>预期中的顿悟没有来，来的是一阵阵无聊。而无聊，恰好是这些年来最稀缺的东西。</p>
-            <span class="more-link">继续阅读 →</span>
-          </div>
+        <p class="no-result" id="noResult" hidden>这一期没有符合条件的文章，换个词试试。</p>
+
+        <div class="quote-card">
+          <span class="pin" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-quote"/></svg></span>
+          <p>把你的网站当成一本你自己会读的杂志，而不是一个会被转发的页面。</p>
+          <span class="sign">— 本期手记</span>
         </div>
-      </li>
+      </section>
 
-      <li class="row" data-cat="设计">
-        <a class="row-main" href="#">
-          <span class="thumb" aria-hidden="true"></span>
-          <span class="no">04</span>
-          <h3>关于「好看」与「有用」的争论</h3>
-          <span class="cat">设计</span>
-          <span class="date">2026.04.22</span>
-          <span class="len">13′</span>
-        </a>
-        <div class="row-more">
-          <div>
-            <p>甲方要转化率，作者要气质。这两件事真的对立吗？我把同一个页面做了四个版本，用眼睛投票。</p>
-            <span class="more-link">继续阅读 →</span>
-          </div>
-        </div>
-      </li>
-
-      <li class="row" data-cat="观察">
-        <a class="row-main" href="#">
-          <span class="thumb" aria-hidden="true"></span>
-          <span class="no">05</span>
-          <h3>在县城开一家书店的可行性</h3>
-          <span class="cat">观察</span>
-          <span class="date">2026.03.09</span>
-          <span class="len">16′</span>
-        </a>
-        <div class="row-more">
-          <div>
-            <p>我走访了七家独立书店，记下租金、客流、选书逻辑，以及老板们不愿意算的那笔账。</p>
-            <span class="more-link">继续阅读 →</span>
-          </div>
-        </div>
-      </li>
-
-      <li class="row" data-cat="前端">
-        <a class="row-main" href="#">
-          <span class="thumb" aria-hidden="true"></span>
-          <span class="no">06</span>
-          <h3>把 CSS 当作排版工具，而不是布局工具</h3>
-          <span class="cat">前端</span>
-          <span class="date">2026.02.17</span>
-          <span class="len">8′</span>
-        </a>
-        <div class="row-more">
-          <div>
-            <p>字距、行高、悬挂标点、双栏对齐——中文排版里那些只能靠 CSS 一点点抠出来的呼吸感。</p>
-            <span class="more-link">继续阅读 →</span>
-          </div>
-        </div>
-      </li>
-
-    </ol>
-  </section>
-
-  <!-- ============ 手记 ============ -->
-  <section class="notes" id="notes">
-    <article class="note-block">
-      <h4><span>01</span>正在读</h4>
-      <ul>
-        <li>《字体故事》<em>西蒙·加菲尔德</em></li>
-        <li>《一日三秋》<em>刘震云</em></li>
-        <li>《The Elements of Typographic Style》<em>Robert Bringhurst</em></li>
-      </ul>
-    </article>
-
-    <article class="note-block">
-      <h4><span>02</span>本月数字</h4>
-      <p class="big-num">28<span>k</span></p>
-      <p class="note-text">写了 6 篇文章，比上个月少一篇。删掉了 3 个功能，取消了 11 个订阅。</p>
-    </article>
-
-    <article class="note-block accent-block">
-      <h4><span>03</span>一句话</h4>
-      <p class="quote">「把你的网站当成一本你自己会读的杂志，而不是一个会被转发的页面。」</p>
-      <p class="sign">— 本期手记</p>
-    </article>
-  </section>
-
+    </div>
+  </div>
 </main>
 
-<!-- ============ 版本记录 ============ -->
-<footer class="colophon" id="colophon">
-  <div class="colo-inner">
-    <div class="colo-mark" aria-hidden="true">偏见</div>
+<!-- ============ 页脚 ============ -->
+<footer class="site-foot" id="foot">
+  <div class="foot-inner">
+    <div class="foot-social">
+      <a href="#" aria-label="邮件"><svg viewBox="0 0 24 24"><use href="#i-mail"/></svg></a>
+      <a href="#" aria-label="GitHub"><svg viewBox="0 0 24 24"><use href="#i-gh"/></svg></a>
+      <a href="#" aria-label="RSS"><svg viewBox="0 0 24 24"><use href="#i-rss"/></svg></a>
+    </div>
 
-    <div class="colo-cols">
+    <div class="foot-cols">
       <div>
-        <h5>关于</h5>
-        <p>一个人写的独立小刊物，从 2024 年 3 月开始，每月一期，没有团队也没有甲方。</p>
+        <h4>关于</h4>
+        <p>一个人写的独立小刊物，每月一期，没有团队也没有甲方。</p>
       </div>
       <div>
-        <h5>联系</h5>
-        <a href="#">hi@bias.journal</a>
-        <a href="#">RSS 订阅</a>
-        <a href="#">写信给我</a>
+        <h4>联系</h4>
+        <a href="#">hi@bias.journal</a><a href="#">RSS 订阅</a><a href="#">写信给我</a>
       </div>
       <div>
-        <h5>索引</h5>
-        <a href="#index">全部目录</a>
-        <a href="#notes">手记</a>
-        <a href="#index">过往期号</a>
+        <h4>索引</h4>
+        <a href="#feed">全部目录</a><a href="#feed">过往期号</a><a href="#feed">标签</a>
       </div>
       <div>
-        <h5>声明</h5>
-        <p>文章采用 CC BY-NC 4.0 协议，转载请联系。站点不使用任何追踪脚本。</p>
+        <h4>栏目</h4>
+        <a href="#feed">随笔</a><a href="#feed">前端</a><a href="#feed">生活</a>
+      </div>
+      <div>
+        <h4>协议</h4>
+        <p>文章采用 CC BY-NC 4.0 协议，转载请联系。</p>
+      </div>
+      <div>
+        <h4>友链</h4>
+        <a href="#foot">柿子湾笔记</a><a href="#foot">星屑札记</a><a href="#foot">更多…</a>
       </div>
     </div>
 
-    <div class="colo-base">
-      <span>© 2024–2026 偏见 BIAS JOURNAL</span>
-      <span>Set in 宋体 &amp; Georgia · Handmade</span>
-      <a href="#top">回到顶部 ↑</a>
+    <div class="foot-base">
+      <p>© 2024 – 2026 偏见 BIAS JOURNAL</p>
+      <p class="beian">纯 HTML / CSS / JS 手写而成 · 无任何第三方依赖</p>
     </div>
   </div>
 </footer>
+
+<nav class="snap-dots" aria-label="页面切换">
+  <button type="button" data-goto="0" class="on" aria-label="回到启动页"><span></span></button>
+  <button type="button" data-goto="1" aria-label="进入目录"><span></span></button>
+</nav>
+
+<div class="rail">
+  <button class="rail-btn" id="toTop" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24"><use href="#i-up"/></svg>
+  </button>
+  <button class="rail-btn" id="railTheme" type="button" aria-label="切换夜间纸色">
+    <svg viewBox="0 0 24 24"><use href="#i-moon"/></svg>
+  </button>
+  <span class="rail-count" id="railCount">07</span>
+</div>
 
 <script src="script.js"></script>
 </body>

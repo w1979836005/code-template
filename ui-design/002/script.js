@@ -7,43 +7,52 @@
 
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* ---------- 1. 启动页打字机 ---------- */
+  /* ---------- 1. 启动页打字机：诗句 / 名言 ---------- */
   const typed = document.getElementById("typed");
+  const poemBy = document.getElementById("poemBy");
   const PHRASES = [
-    "把日子过成一条河",
-    "写代码的人，也在写生活",
-    "在柿子湾，时间很慢"
+    { t: "行到水穷处，坐看云起时", by: "王维《终南别业》" },
+    { t: "人间有味是清欢", by: "苏轼《浣溪沙》" },
+    { t: "晚来天欲雪，能饮一杯无", by: "白居易《问刘十九》" },
+    { t: "此心安处是吾乡", by: "苏轼《定风波》" }
   ];
+
+  const setPoemBy = (i) => {
+    if (poemBy) poemBy.textContent = "—— " + PHRASES[i].by;
+  };
 
   if (typed) {
     if (reduce) {
-      typed.textContent = PHRASES[0];
+      typed.textContent = PHRASES[0].t;
+      setPoemBy(0);
     } else {
       let p = 0;
       let i = 0;
       let deleting = false;
 
       const step = () => {
-        const text = PHRASES[p];
+        const text = PHRASES[p].t;
         if (!deleting) {
           i += 1;
           typed.textContent = text.slice(0, i);
           if (i === text.length) {
+            setPoemBy(p);
             deleting = true;
-            window.setTimeout(step, 2100);
+            window.setTimeout(step, 2400);
             return;
           }
-          window.setTimeout(step, 92 + Math.random() * 70);
+          window.setTimeout(step, 100 + Math.random() * 80);
         } else {
           i -= 1;
           typed.textContent = text.slice(0, i);
           if (i === 0) {
             deleting = false;
             p = (p + 1) % PHRASES.length;
-            window.setTimeout(step, 420);
+            if (poemBy) poemBy.textContent = "";
+            window.setTimeout(step, 460);
             return;
           }
-          window.setTimeout(step, 42);
+          window.setTimeout(step, 34);
         }
       };
 
@@ -51,15 +60,7 @@
     }
   }
 
-  /* ---------- 2. 启动页时钟 ---------- */
-  const clock = document.getElementById("introClock");
-  if (clock) {
-    const d = new Date();
-    const pad = (n) => String(n).padStart(2, "0");
-    clock.textContent = pad(d.getHours()) + ":" + pad(d.getMinutes());
-  }
-
-  /* ---------- 3. 顶栏状态 + 启动页淡出 ---------- */
+  /* ---------- 2. 顶栏状态 + 启动页淡出 ---------- */
   const intro = document.getElementById("intro");
   let ticking = false;
 
@@ -88,7 +89,7 @@
   );
   onScroll();
 
-  /* ---------- 4. 夜间纸色（记忆偏好） ---------- */
+  /* ---------- 3. 夜间纸色（记忆偏好） ---------- */
   const KEY = "persimmon-night";
   const themeBtns = [document.getElementById("themeBtn"), document.getElementById("railTheme")].filter(Boolean);
 
@@ -120,7 +121,7 @@
     });
   });
 
-  /* ---------- 5. 搜索 + 标签 联合筛选 ---------- */
+  /* ---------- 4. 搜索 + 标签 联合筛选 ---------- */
   const cards = Array.from(document.querySelectorAll("#cards .post"));
   const noResult = document.getElementById("noResult");
   const searchInput = document.getElementById("searchMini");
@@ -144,6 +145,8 @@
     });
 
     if (noResult) noResult.hidden = shown !== 0;
+
+    revealNewCards();
   };
 
   const setTag = (tag) => {
@@ -177,7 +180,7 @@
     });
   });
 
-  /* ---------- 6. 回到顶部 ---------- */
+  /* ---------- 5. 回到顶部 ---------- */
   const toTop = document.getElementById("toTop");
   if (toTop) {
     toTop.addEventListener("click", () => {
@@ -185,7 +188,7 @@
     });
   }
 
-  /* ---------- 7. 网站运行天数 ---------- */
+  /* ---------- 6. 网站运行天数 ---------- */
   const runDays = document.getElementById("runDays");
   if (runDays) {
     const start = new Date(2023, 7, 1); // 2023-08-01 开站
@@ -193,31 +196,95 @@
     runDays.textContent = days.toLocaleString("en-US");
   }
 
-  /* ---------- 8. 卡片入场 ---------- */
-  if (!reduce && "IntersectionObserver" in window) {
+  /* ---------- 7. 卡片入场动画：淡入 + 上浮 + 化开，按列错峰 ---------- */
+  const revealedCards = new WeakSet();
+  const ENTER_MS = 860;
+
+  const cardGrid = document.getElementById("cards");
+  const columnCount = () => {
+    if (!cardGrid) return 1;
+    const tpl = window.getComputedStyle(cardGrid).gridTemplateColumns;
+    return Math.max(1, tpl.trim().split(/\s+/).length);
+  };
+
+  const enterCard = (card, index) => {
+    if (!card) return;
+    const cols = columnCount();
+    const delay = (index % cols) * 90 + Math.floor(index / cols) * 120;
+
+    /* 先落到入场前的位置（不带动画），再用双 rAF 打开过渡 */
+    card.style.transition = "none";
+    card.style.willChange = "opacity, transform";
+    card.style.opacity = "0";
+    card.style.filter = "blur(3px)";
+    card.style.transform = "translateY(30px) scale(0.985)";
+
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        card.style.transition =
+          "opacity .6s ease " + delay + "ms, " +
+          "transform .78s cubic-bezier(.2,.7,.3,1) " + delay + "ms, " +
+          "filter .6s ease " + delay + "ms, box-shadow .5s";
+        card.style.opacity = "1";
+        card.style.filter = "none";
+        card.style.transform = "translateY(0) scale(1)";
+
+        /* 收尾：把内联样式交还给 CSS，hover 抬起和卡片自身的过渡才生效 */
+        window.setTimeout(() => {
+          card.style.transition = "";
+          card.style.willChange = "";
+          card.style.opacity = "";
+          card.style.filter = "";
+          card.style.transform = "";
+        }, delay + ENTER_MS);
+      });
+    });
+
+    revealedCards.add(card);
+  };
+
+  /* 筛选之后新露出来的卡片，补一次入场 */
+  const revealNewCards = () => {
+    if (reduce) return;
+    cards.forEach((card, i) => {
+      if (revealedCards.has(card) || card.classList.contains("is-hidden")) return;
+      if (card.getBoundingClientRect().top > window.innerHeight * 0.98) return;
+      enterCard(card, i);
+    });
+  };
+
+  if (!reduce) {
     cards.forEach((card) => {
       card.style.opacity = "0";
-      card.style.transform = "translateY(20px)";
     });
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry, i) => {
-          if (!entry.isIntersecting) return;
-          const el = entry.target;
-          window.setTimeout(() => {
-            el.style.transition = "opacity .6s ease, transform .6s cubic-bezier(.2,.7,.3,1), box-shadow .5s";
-            el.style.opacity = "1";
-            el.style.transform = "translateY(0)";
-          }, i * 70);
-          io.unobserve(el);
+
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            io.unobserve(entry.target);
+            enterCard(entry.target, cards.indexOf(entry.target));
+          });
+        },
+        { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
+      );
+      cards.forEach((card) => io.observe(card));
+
+      /* 兜底：3.5 秒后仍在视野内却没登场的卡片直接放出来，避免列表空白 */
+      window.setTimeout(() => {
+        cards.forEach((card, i) => {
+          if (revealedCards.has(card) || card.classList.contains("is-hidden")) return;
+          if (card.getBoundingClientRect().top > window.innerHeight) return;
+          enterCard(card, i);
         });
-      },
-      { rootMargin: "0px 0px -6% 0px", threshold: 0.05 }
-    );
-    cards.forEach((card) => io.observe(card));
+      }, 3500);
+    } else {
+      cards.forEach((card, i) => window.setTimeout(() => enterCard(card, i), i * 80));
+    }
   }
 
-  /* ---------- 9. 便签条问候语 ---------- */
+  /* ---------- 8. 便签条问候语 ---------- */
   const quote = document.querySelector(".quote-bar p");
   if (quote) {
     const h = new Date().getHours();
@@ -232,7 +299,7 @@
   }
 })();
 
-/* ---------- 10. 启动页 ⇄ 首页 吸附切换 ---------- */
+/* ---------- 9. 启动页 ⇄ 首页 吸附切换 ---------- */
 (function () {
   const intro = document.getElementById("intro");
   if (!intro) return;

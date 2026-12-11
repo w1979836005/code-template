@@ -8,6 +8,7 @@ import com.gaoqiao.gblog.common.DeleteRequest;
 import com.gaoqiao.gblog.common.ErrorCode;
 import com.gaoqiao.gblog.common.PageResult;
 import com.gaoqiao.gblog.common.UserRoleEnum;
+import com.gaoqiao.gblog.constant.UserConstant;
 import com.gaoqiao.gblog.exception.BusinessException;
 import com.gaoqiao.gblog.model.domain.User;
 import com.gaoqiao.gblog.model.dto.user.*;
@@ -500,7 +501,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
             throw new BusinessException(ErrorCode.PARAM_ERROR, "请求参数不能为空");
         }
         //性别：0未知 1男 2女
-        if(request.getGender() != null && request.getGender() != 0 && request.getGender() != 1 && request.getGender() != 2) {
+        if(request.getGender() != null && request.getGender() != UserConstant.GENDER_UNKNOW && request.getGender() != UserConstant.GENDER_MALE && request.getGender() != UserConstant.GENDER_FEMALE) {
             throw new BusinessException(ErrorCode.PARAM_ERROR, "性别值不合法");
         }
         //改密码：必须带原密码，新密码要够长

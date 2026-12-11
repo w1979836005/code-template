@@ -7,7 +7,26 @@
 <meta name="description" content="杂志式排版的个人博客：一期一读，慢一点。">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-poems="magazine">
+
+<!-- 图标库（供 <use> 复用） -->
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M4 6h6l2 2h8v10H4z"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7-4 4-4-3-4 3z"/><circle cx="12" cy="17" r="2"/></symbol>
+  <symbol id="i-cmt" viewBox="0 0 24 24"><path d="M20 12a7 7 0 0 1-7 7H8l-4 3v-4.5A7 7 0 0 1 13 5a7 7 0 0 1 7 7z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9H4z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5h7v15H4z"/><path d="M13 5h7v15h-7z"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><circle cx="9" cy="9" r="3"/><circle cx="16" cy="10" r="2.4"/><path d="M3.5 19c1-3 3-4.4 5.5-4.4S13.5 16 14.5 19"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M4 7.5l8 5.5 8-5.5"/></symbol>
+  <symbol id="i-rss" viewBox="0 0 24 24"><path d="M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14"/><circle cx="6" cy="18" r="1.6" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-gh" viewBox="0 0 24 24"><path d="M9 19c-4 1.3-4-2.2-5.5-2.8M15 21v-3.4c0-1 .1-1.4-.5-2 2.3-.3 4.5-1.2 4.5-5.2a4 4 0 0 0-1.1-2.8 3.7 3.7 0 0 0-.1-2.8s-1-.3-3.3 1.3a11 11 0 0 0-5.8 0C6.4 4.5 5.4 4.8 5.4 4.8a3.7 3.7 0 0 0-.1 2.8A4 4 0 0 0 4.2 10.4c0 4 2.2 4.9 4.5 5.2-.6.6-.6 1.2-.5 2V21"/></symbol>
+  <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V6M6 12l6-6 6 6"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 32 32"><path d="M32 4l-8 8 4 12-12-8-12 8 4-12-8-8"/></symbol>
+</svg>
 
 <div class="scene" aria-hidden="true">
   <svg class="scene-art" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
@@ -169,28 +188,28 @@
   <div class="scene-veil"></div>
 </div>
 
+<!-- ============ 顶栏 ============ -->
 <header class="site-head" id="siteHead">
   <div class="head-inner">
     <a class="logo" href="#top">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="6" r="3"/><circle cx="16" cy="6" r="3"/><circle cx="8" cy="14" r="3"/><circle cx="16" cy="14" r="3"/></svg>
-      <span>柿子湾笔记</span>
-      <em>Magazine</em>
+      <span>柿子湾笔记</span><em class="logo-en">Magazine</em>
     </a>
 
     <nav class="menu" aria-label="主导航">
-      <a href="#feed" class="on">首页</a>
-      <a href="#feed">专题</a>
-      <a href="#feed">手记</a>
-      <a href="#foot">关于</a>
+      <a href="#feed" class="on"><svg viewBox="0 0 24 24"><use href="#i-home"/></svg>首页</a>
+      <a href="#feed"><svg viewBox="0 0 24 24"><use href="#i-book"/></svg>专题</a>
+      <a href="#feed"><svg viewBox="0 0 24 24"><use href="#i-tag"/></svg>手记</a>
+      <a href="#foot"><svg viewBox="0 0 24 24"><use href="#i-link"/></svg>关于</a>
     </nav>
 
     <div class="tools">
       <label class="search-mini">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-search"/></svg>
         <input id="searchMini" type="search" placeholder="搜索文章…" aria-label="搜索文章">
       </label>
-      <button class="tool-btn" type="button" aria-label="订阅">
-        <svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M4 7.5l8 5.5 8-5.5"/></svg>
+      <button class="tool-btn" id="themeBtn" type="button" aria-label="切换夜间纸色">
+        <svg viewBox="0 0 24 24"><use href="#i-moon"/></svg>
       </button>
     </div>
   </div>
@@ -198,26 +217,46 @@
 
 <main id="top">
 
-  <!-- 启动页：逐字升起 -->
+  <!-- ============ 启动页：全屏 + 打字机 ============ -->
   <section class="intro" id="intro">
     <div class="intro-inner">
-      <p class="intro-kicker"><span>第 07 期</span><span>2026 · 夏</span><span>一个人写的杂志</span></p>
-      <h1 class="intro-title" id="introTitle">写给愿意慢下来的人</h1>
-      <p class="intro-sub">每期四篇长文，不追热点，不写标题党。<br>你可以在任何一个下午，从头读到尾。</p>
-      <div class="intro-line" aria-hidden="true"></div>
+      <p class="intro-kicker">
+        <span>Cover Story</span><span>第 07 期</span><span>2026 · 夏</span>
+      </p>
+
+      <h1 class="intro-title">
+        <span class="typed" id="typed"></span><i class="caret" aria-hidden="true"></i>
+      </h1>
+
+      <p class="intro-poem-by" id="poemBy" aria-live="polite"></p>
+
+      <p class="intro-sub">
+        每期四篇长文，不追热点，不写标题党。<br>
+        你可以在任何一个下午，从头读到尾。
+      </p>
+
+      <div class="intro-meta">
+        <span>阿榆</span>
+        <span class="dot"></span>
+        <span>已出 7 期</span>
+      </div>
     </div>
+
     <a class="intro-scroll" href="#feed">
       <span class="mouse" aria-hidden="true"><i></i></span>
       向下滑动，翻开这期
     </a>
+
+    <div class="intro-wave" aria-hidden="true"></div>
   </section>
 
+  <!-- ============ 首页 ============ -->
   <div class="page">
 
     <!-- 本期头条 -->
     <section class="feature" id="feed">
       <a class="feature-cover cover-1" href="#">
-        <span class="badge">本期头条</span>
+        <span class="cover-badge">本期头条</span>
         <span class="cover-title">当身体被强制暂停</span>
         <span class="cover-author">@阿榆 · 2026-06-06</span>
       </a>
@@ -226,9 +265,13 @@
         <h1>当身体被强制暂停</h1>
         <p class="lead">生病的经历让我明白：别用「不影响工作」自欺。失眠、疼痛都是身体的警报，硬撑不是本事，及时重视才是。</p>
         <p class="meta">
-          <span>生活日常</span><i></i><span>约 6 分钟</span><i></i><span>5 条评论</span>
+          <span><svg viewBox="0 0 24 24"><use href="#i-folder"/></svg>生活日常</span>
+          <span><svg viewBox="0 0 24 24"><use href="#i-cmt"/></svg>5 条评论</span>
+          <span>约 6 分钟</span>
         </p>
-        <a class="btn-read" href="#">阅读全文 <span aria-hidden="true">→</span></a>
+        <a class="btn-read" href="#">阅读全文
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev-r"/></svg>
+        </a>
       </div>
     </section>
 
@@ -237,13 +280,13 @@
       <div><b>49</b><span>篇文章</span></div>
       <div><b>7</b><span>个分类</span></div>
       <div><b>283k</b><span>总字数</span></div>
-      <div><b>1,228</b><span>运行天数</span></div>
+      <div><b id="runDays">1,228</b><span>运行天数</span></div>
     </section>
 
-    <!-- 文章列表 -->
+    <!-- 本期目录：图文交错 -->
     <section class="feed">
       <div class="feed-head">
-        <h2>本期目录 <em>Contents</em></h2>
+        <h1>本期目录 <em>Contents</em></h1>
         <div class="sort">
           <button class="sort-btn on" data-tag="all" type="button">全部</button>
           <button class="sort-btn" data-tag="建站" type="button">建站</button>
@@ -252,98 +295,142 @@
         </div>
       </div>
 
-      <div class="rows" id="rows">
+      <div class="rows" id="cards">
 
         <article class="row" data-tags="建站 经验 2026">
-          <a class="row-cover cover-2" href="#"><span>01</span></a>
+          <a class="row-cover cover-2" href="#"><span class="row-no">01</span><span class="cover-title">赛博大善人（一）</span></a>
           <div class="row-text">
-            <p class="row-no">01</p>
-            <h3><a href="#">盘点开发者眼里的赛博大善人（一）</a></h3>
-            <p class="meta"><span>2026-04-03</span><i></i><span>经验分享</span><i></i><span>约 9 分钟</span></p>
+            <h2><a href="#">盘点开发者眼里的赛博大善人（一）</a></h2>
+            <p class="meta">
+              <span><svg viewBox="0 0 24 24"><use href="#i-cal"/></svg>2026-04-03</span>
+              <span><svg viewBox="0 0 24 24"><use href="#i-folder"/></svg>经验分享</span>
+              <span>约 9 分钟</span>
+            </p>
             <p class="excerpt">很多项目停在了「本地能跑」到「真正上线」之间。本系列整理真正好用的免费资源，让你先把项目发出去。</p>
-            <span class="more">继续阅读 →</span>
+            <a class="more" href="#">继续阅读 <svg viewBox="0 0 24 24"><use href="#i-chev-r"/></svg></a>
           </div>
         </article>
 
         <article class="row reverse" data-tags="建站 设计 2026">
-          <a class="row-cover cover-3" href="#"><span>02</span></a>
+          <a class="row-cover cover-3" href="#"><span class="row-no">02</span><span class="cover-title">核心设计总览</span></a>
           <div class="row-text">
-            <p class="row-no">02</p>
-            <h3><a href="#">博客系统核心设计总览</a></h3>
-            <p class="meta"><span>2026-03-18</span><i></i><span>建站项目</span><i></i><span>约 14 分钟</span></p>
+            <h2><a href="#">博客系统核心设计总览</a></h2>
+            <p class="meta">
+              <span><svg viewBox="0 0 24 24"><use href="#i-cal"/></svg>2026-03-18</span>
+              <span><svg viewBox="0 0 24 24"><use href="#i-folder"/></svg>建站项目</span>
+              <span>约 14 分钟</span>
+            </p>
             <p class="excerpt">从技术选型、开发权衡到最终上线的全栈实践，为拥有类似痛点的开发者提供一个可行的自建方案。</p>
-            <span class="more">继续阅读 →</span>
+            <a class="more" href="#">继续阅读 <svg viewBox="0 0 24 24"><use href="#i-chev-r"/></svg></a>
           </div>
         </article>
 
         <article class="row" data-tags="日常 年度总结 2026">
-          <a class="row-cover cover-4" href="#"><span>03</span></a>
+          <a class="row-cover cover-4" href="#"><span class="row-no">03</span><span class="cover-title">删掉的三百件事</span></a>
           <div class="row-text">
-            <p class="row-no">03</p>
-            <h3><a href="#">2025 年度总结：删掉的三百件事</a></h3>
-            <p class="meta"><span>2026-01-01</span><i></i><span>生活日常</span><i></i><span>约 4 分钟</span></p>
+            <h2><a href="#">2025 年度总结：删掉的三百件事</a></h2>
+            <p class="meta">
+              <span><svg viewBox="0 0 24 24"><use href="#i-cal"/></svg>2026-01-01</span>
+              <span><svg viewBox="0 0 24 24"><use href="#i-folder"/></svg>生活日常</span>
+              <span>约 4 分钟</span>
+            </p>
             <p class="excerpt">2025 再见，期待 2026 更好，怀揣理想，继续出发。以及，我为什么删掉了三分之一的功能。</p>
-            <span class="more">继续阅读 →</span>
+            <a class="more" href="#">继续阅读 <svg viewBox="0 0 24 24"><use href="#i-chev-r"/></svg></a>
           </div>
         </article>
 
         <article class="row reverse" data-tags="工具 软件推荐 2025">
-          <a class="row-cover cover-5" href="#"><span>04</span></a>
+          <a class="row-cover cover-5" href="#"><span class="row-no">04</span><span class="cover-title">OpenList</span></a>
           <div class="row-text">
-            <p class="row-no">04</p>
-            <h3><a href="#">替代 Alist 的多存储文件列表程序 OpenList</a></h3>
-            <p class="meta"><span>2025-09-01</span><i></i><span>软件推荐</span><i></i><span>约 11 分钟</span></p>
+            <h2><a href="#">替代 Alist 的多存储文件列表程序 OpenList</a></h2>
+            <p class="meta">
+              <span><svg viewBox="0 0 24 24"><use href="#i-cal"/></svg>2025-09-01</span>
+              <span><svg viewBox="0 0 24 24"><use href="#i-folder"/></svg>软件推荐</span>
+              <span>约 11 分钟</span>
+            </p>
             <p class="excerpt">因 Alist 风波，OpenList 崭露头角。本文教你用 Docker 极速部署，几分钟就能拥有自己的文件列表。</p>
-            <span class="more">继续阅读 →</span>
+            <a class="more" href="#">继续阅读 <svg viewBox="0 0 24 24"><use href="#i-chev-r"/></svg></a>
           </div>
         </article>
 
       </div>
 
       <p class="no-result" id="noResult" hidden>没有找到相关文章，换个词试试。</p>
+
+      <div class="tag-bar">
+        <span class="tag-label"><svg viewBox="0 0 24 24"><use href="#i-tag"/></svg>标签云</span>
+        <div class="tag-cloud" id="tagCloud">
+          <button type="button" data-tag="建站">建站</button>
+          <button type="button" data-tag="日常">日常</button>
+          <button type="button" data-tag="工具">工具</button>
+          <button type="button" data-tag="Docker">Docker</button>
+          <button type="button" data-tag="设计">设计</button>
+          <button type="button" data-tag="年度总结">年度总结</button>
+          <button type="button" data-tag="硬件">硬件</button>
+        </div>
+      </div>
     </section>
 
-    <!-- 标签 -->
-    <section class="tag-bar" id="tagBar">
-      <span class="tag-label">标签云</span>
-      <button type="button" data-tag="建站">建站</button>
-      <button type="button" data-tag="日常">日常</button>
-      <button type="button" data-tag="工具">工具</button>
-      <button type="button" data-tag="Docker">Docker</button>
-      <button type="button" data-tag="设计">设计</button>
-      <button type="button" data-tag="年度总结">年度总结</button>
-      <button type="button" data-tag="硬件">硬件</button>
-    </section>
   </div>
 </main>
 
+<!-- ============ 页脚 ============ -->
 <footer class="site-foot" id="foot">
   <div class="foot-inner">
-    <div class="foot-left">
-      <p class="foot-mark">柿子湾笔记</p>
-      <p>一个人写的独立小刊物，每月一期，没有团队也没有甲方。</p>
+    <div class="foot-social">
+      <a href="#" aria-label="邮件"><svg viewBox="0 0 24 24"><use href="#i-mail"/></svg></a>
+      <a href="#" aria-label="GitHub"><svg viewBox="0 0 24 24"><use href="#i-gh"/></svg></a>
+      <a href="#" aria-label="RSS"><svg viewBox="0 0 24 24"><use href="#i-rss"/></svg></a>
     </div>
+
     <div class="foot-cols">
       <div>
         <h4>导航</h4>
-        <a href="#feed">文章归档</a><a href="#feed">文章分类</a><a href="#feed">文章标签</a>
+        <a href="#feed">本期目录</a><a href="#feed">文章归档</a><a href="#feed">文章分类</a>
+      </div>
+      <div>
+        <h4>栏目</h4>
+        <a href="#feed">建站项目</a><a href="#feed">生活日常</a><a href="#feed">软件推荐</a>
       </div>
       <div>
         <h4>联系</h4>
         <a href="#">hi@persimmon.bay</a><a href="#">RSS 订阅</a><a href="#">写信给我</a>
       </div>
       <div>
-        <h4>声明</h4>
-        <p>文章采用 CC BY-NC 4.0 协议，转载请联系。站点不使用追踪脚本。</p>
+        <h4>订阅</h4>
+        <a href="#foot">邮件订阅</a><a href="#foot">RSS 订阅</a>
+      </div>
+      <div>
+        <h4>协议</h4>
+        <p>文章采用 CC BY-NC 4.0 协议，转载请联系。</p>
+      </div>
+      <div>
+        <h4>友链</h4>
+        <a href="#foot">偏见</a><a href="#foot">星屑札记</a><a href="#foot">更多…</a>
       </div>
     </div>
+
     <div class="foot-base">
-      <span>© 2024–2026 柿子湾笔记</span>
-      <span>纯 HTML / CSS / JS 手写 · 无第三方依赖</span>
-      <a href="#top">回到顶部 ↑</a>
+      <p>© 2024 – 2026 柿子湾笔记 · 一个人写的杂志</p>
+      <p class="beian">纯 HTML / CSS / JS 手写而成 · 无任何第三方依赖</p>
     </div>
   </div>
 </footer>
+
+<nav class="snap-dots" aria-label="页面切换">
+  <button type="button" data-goto="0" class="on" aria-label="回到启动页"><span></span></button>
+  <button type="button" data-goto="1" aria-label="进入首页"><span></span></button>
+</nav>
+
+<div class="rail">
+  <button class="rail-btn" id="toTop" type="button" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24"><use href="#i-up"/></svg>
+  </button>
+  <button class="rail-btn" id="railTheme" type="button" aria-label="切换夜间纸色">
+    <svg viewBox="0 0 24 24"><use href="#i-moon"/></svg>
+  </button>
+  <span class="rail-count" id="railCount">07</span>
+</div>
 
 <script src="script.js"></script>
 </body>
