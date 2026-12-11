@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>评论管理 · gblog 控制台</title>
+ <meta name="description" content="gblog 管理端控制台。">
+<meta name="theme-color" content="#dce9f2">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="scene" aria-hidden="true">
+  <i class="sun"></i><i class="mt"></i><i class="mt b"></i><i class="water"></i><i class="veil"></i>
+</div>
+
+<div class="shell">
+
+  <aside class="aside">
+    <a class="aside-logo" href="index.html">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="6" r="3"/><circle cx="16" cy="6" r="3"/><circle cx="8" cy="14" r="3"/><circle cx="16" cy="14" r="3"/></svg>
+      <b>gblog</b><em>控制台</em>
+    </a>
+
+    <nav class="aside-nav" aria-label="后台导航">
+      <p class="nav-label">概览</p>
+      <a class="nav-item" href="index.html">
+        <svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-6h4v6"/></svg><span>仪表盘</span>
+      </a>
+
+      <p class="nav-label">内容</p>
+      <a class="nav-item" href="posts.html">
+        <svg viewBox="0 0 24 24"><path d="M5 5h14v14H5z"/><path d="M9 5v14M13 9h4M13 13h4"/></svg><span>文章管理</span><em class="nav-badge">12</em>
+      </a>
+      <a class="nav-item" href="post-edit.html">
+        <svg viewBox="0 0 24 24"><path d="M4 20h5L20 9l-5-5L4 15z"/><path d="M14 5l5 5"/></svg><span>写文章</span>
+      </a>
+      <a class="nav-item" href="taxonomy.html">
+        <svg viewBox="0 0 24 24"><path d="M4 6h6l2 2h8v10H4z"/><path d="M8 12h8"/></svg><span>分类 · 标签</span>
+      </a>
+      <a class="nav-item on" href="comments.html">
+        <svg viewBox="0 0 24 24"><path d="M20 12a7 7 0 0 1-7 7H8l-4 3v-4.5A7 7 0 0 1 13 5a7 7 0 0 1 7 7z"/></svg><span>评论管理</span><em class="nav-badge">3</em>
+      </a>
+      <a class="nav-item" href="media.html">
+        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 13l3-3 3 4 2-2 3 3"/><circle cx="9" cy="9.5" r="1.2"/></svg><span>媒体库</span>
+      </a>
+
+      <p class="nav-label">站点</p>
+      <a class="nav-item" href="links.html">
+        <svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3"/><circle cx="16" cy="10" r="2.4"/><path d="M3.5 19c1-3 3-4.4 5.5-4.4S13.5 16 14.5 19"/></svg><span>友情链接</span>
+      </a>
+      <a class="nav-item" href="users.html">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1-3.6 3.6-5.4 7-5.4s6 1.8 7 5.4"/></svg><span>用户与权限</span>
+      </a>
+      <a class="nav-item" href="settings.html">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M4.2 7.5l2.2 1.3M17.6 15.2l2.2 1.3M4.2 16.5l2.2-1.3M17.6 8.8l2.2-1.3"/></svg><span>站点设置</span>
+      </a>
+    </nav>
+
+    <div class="aside-user">
+      <span class="ava-sm">高</span>
+      <div><b>高桥凉介</b><em>管理员</em></div>
+      <a class="icon-btn" href="login.html" aria-label="退出登录">
+        <svg viewBox="0 0 24 24"><path d="M14 20H6V4h8"/><path d="M18 12H10M15 9l3 3-3 3"/></svg>
+      </a>
+    </div>
+  </aside>
+
+  <div class="main">
+
+    <header class="topbar">
+      <button class="icon-btn" type="button" data-aside-toggle aria-label="收起侧栏">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+      </button>
+
+      <div class="crumb"><a href="index.html">控制台</a><i>/</i><b>评论管理</b></div>
+      <span class="grow"></span>
+
+      <label class="search-mini">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+        <input type="search" placeholder="搜索文章、评论…" aria-label="全站搜索">
+        <kbd>⌘K</kbd>
+      </label>
+
+      <button class="icon-btn" type="button" data-theme-btn aria-label="切换夜间纸色">
+        <svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+      </button>
+
+      <div class="menu-wrap">
+        <button class="icon-btn" type="button" data-menu aria-label="通知">
+          <svg viewBox="0 0 24 24"><path d="M18 16V11a6 6 0 1 0-12 0v5l-2 3h16z"/><path d="M10 21h4"/></svg>
+          <i class="dot"></i>
+        </button>
+        <div class="pop">
+          <div class="pop-head"><div><b>通知</b><em>3 条待处理</em></div></div>
+          <div class="pop-list">
+            <a href="comments.html"><i class="tick"></i><div><b>晚风</b> 评论了《当身体被强制暂停》<time>6 分钟前</time></div></a>
+            <a href="comments.html"><i class="tick"></i><div><b>林与</b> 在留言板留下新消息<time>1 小时前</time></div></a>
+            <a href="links.html" class="is-read"><i class="tick"></i><div><b>日和</b> 提交了友链申请<time>昨天 21:40</time></div></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-wrap">
+        <button class="ava-btn" type="button" data-menu aria-label="账户菜单">高</button>
+        <div class="pop">
+          <div class="pop-head">
+            <span class="ava-sm">高</span>
+            <div><b>高桥凉介</b><em>gaoqiao@gblog.dev</em></div>
+          </div>
+          <a class="pop-item" href="users.html">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1-3.6 3.6-5.4 7-5.4s6 1.8 7 5.4"/></svg>个人资料
+          </a>
+          <a class="pop-item" href="settings.html">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M4.2 7.5l2.2 1.3M17.6 15.2l2.2 1.3"/></svg>站点设置
+          </a>
+          <a class="pop-item" href="../front/index.html" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4L10 14"/><path d="M18 14v5H5V6h5"/></svg>查看前台
+          </a>
+          <a class="pop-item is-danger" href="login.html">
+            <svg viewBox="0 0 24 24"><path d="M14 20H6V4h8"/><path d="M18 12H10M15 9l3 3-3 3"/></svg>退出登录
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <div class="page-head">
+        <div>
+          <h1>评论管理 <em>Comments</em></h1>
+          <p>3 条待审核 · 今日新增 12 条 · 垃圾拦截 26 条</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn ghost" type="button" data-toast="已通过全部 3 条待审评论">
+            <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>全部通过
+          </button>
+          <a class="btn ghost" href="settings.html">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21"/></svg>审核设置
+          </a>
+        </div>
+      </div>
+
+      <div class="filterbar">
+        <div class="seg" data-tabs="#cmtPanels">
+          <button type="button" class="on" data-tab="comments">评论 <span>68</span></button>
+          <button type="button" data-tab="guestbook">留言板 <span>24</span></button>
+        </div>
+        <span class="grow"></span>
+        <div class="chips" data-chip-group="#cmtList">
+          <button class="chip on" type="button" data-chip="">全部</button>
+          <button class="chip" type="button" data-chip="待审核">待审核</button>
+          <button class="chip" type="button" data-chip="已通过">已通过</button>
+          <button class="chip" type="button" data-chip="垃圾">垃圾</button>
+        </div>
+        <label class="search-mini" style="width:210px">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+          <input type="search" data-filter="#cmtTable" placeholder="搜索昵称、内容…" aria-label="搜索评论">
+        </label>
+      </div>
+
+      <div class="grid main-side" id="cmtPanels">
+
+        <article class="card" data-panel="comments">
+          <div class="card-head">
+            <h2><svg viewBox="0 0 24 24"><path d="M20 12a7 7 0 0 1-7 7H8l-4 3v-4.5A7 7 0 0 1 13 5a7 7 0 0 1 7 7z"/></svg>全部评论 <em>All</em></h2>
+            <span class="grow"></span>
+            <span style="font-size:12.5px;color:var(--faint)">最新在前</span>
+          </div>
+
+          <div class="queue" id="cmtList">
+
+            <div class="q-item">
+              <span class="q-ava">晚</span>
+              <div class="q-body">
+                <div class="q-head">
+                  <b>晚风</b>
+                  <time>2026-06-06 21:14</time>
+                  <a class="on-post" href="../front/post.html" target="_blank" rel="noopener">《当身体被强制暂停》</a>
+                  <span class="pill is-pending">待审核</span>
+                </div>
+                <p class="q-text">这段关于「别用不影响工作自欺」写得太真实了，去年我也硬撑到住院。愿我们都学会先照顾自己。</p>
+                <div class="q-actions">
+                  <button class="btn-quiet" type="button" data-toast="已通过并公开这条评论">
+                    <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>通过
+                  </button>
+                  <button class="btn-quiet" type="button" data-toast="回复框已打开">
+                    <svg viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg>回复
+                  </button>
+                  <button class="btn-quiet" type="button" data-toast="已标记为垃圾评论">
+                    <svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg>垃圾
+                  </button>
+                  <button class="btn-quiet" type="button" data-drawer="cmtDrawer">详情</button>
+                  <button class="btn-quiet is-danger" type="button" data-confirm="确定删除这条评论？" data-remove data-done="评论已删除">删除</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="q-item">
+              <span class="q-ava">林</span>
+              <div class="q-body">
+                <div class="q-head">
+                  <b>林与</b>
+                  <time>2026-06-06 18:02</time>
+                  <a class="on-post" href="../front/post.html" target="_blank" rel="noopener">《OpenList 部署笔记》</a>
+                  <span class="pill is-pending">待审核</span>
+                </div>
+                <p class="q-text">Docker 那段命令少了一个 -v 挂载目录，建议补上，不然重启后数据会丢。</p>
+                <div class="q-actions">
+                  <button class="btn-quiet" type="button" data-toast="已通过并公开这条评论">
+                    <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>通过
+                  </button>
+                  <button class="btn-quiet" type="button" data-toast="回复框已打开">回复</button>
+                  <button class="btn-quiet" type="button" data-toast="已标记为垃圾评论">垃圾</button>
+                  <button class="btn-quiet is-danger" type="button" data-confirm="确定删除这条评论？" data-remove data-done="评论已删除">删除</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="q-item">
+              <span class="q-ava">纸</span>
+              <div class="q-body">
+                <div class="q-head">
+                  <b>纸上河</b>
+                  <time>2026-06-05 15:20</time>
+                  <a class="on-post" href="../front/post.html" target="_blank" rel="noopener">《博客系统核心设计总览》</a>
+                  <span class="pill">已通过</span>
+                </div>
+                <p class="q-text">收藏了，正好在给团队搭一套内部博客，配色和排版都想照着你这个来。</p>
+                <div class="q-quote"><b>高桥凉介 回复：</b>欢迎照抄，CSS 变量都写在 :root 里，改三个颜色就能换风格。</div>
+                <div class="q-actions">
+                  <button class="btn-quiet" type="button" data-toast="已取消公开，转为待审核">撤下</button>
+                  <button class="btn-quiet" type="button" data-toast="回复框已打开">编辑回复</button>
+                  <button class="btn-quiet is-danger" type="button" data-confirm="确定删除这条评论？" data-remove data-done="评论已删除">删除</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="q-item">
+              <span class="q-ava">A</span>
+              <div class="q-body">
+                <div class="q-head">
+                  <b>auto-bot-88</b>
+                  <time>2026-06-05 03:02</time>
+                  <span class="on-post">《留言板》</span>
+                  <span class="pill is-rose">垃圾</span>
+                </div>
+                <p class="q-text">Best crypto casino bonus 2026 click here → *** 已自动拦截（关键词 + 链接密度）</p>
+                <div class="q-actions">
+                  <button class="btn-quiet" type="button" data-toast="已加入黑名单">加入黑名单</button>
+                  <button class="btn-quiet" type="button" data-toast="已恢复为待审核">误判改正</button>
+                  <button class="btn-quiet is-danger" type="button" data-confirm="确定永久删除这条评论？" data-remove data-done="评论已永久删除">永久删除</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-foot">
+            <span>共 68 条 · 已通过 62 条</span>
+            <div class="pager" style="padding:0">
+              <a class="pg-arrow is-off" href="#" aria-label="上一页"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></a>
+              <a class="pg on" href="#">1</a>
+              <a class="pg" href="#">2</a>
+              <a class="pg" href="#">3</a>
+              <a class="pg-arrow" href="#" aria-label="下一页"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" data-panel="guestbook" hidden>
+          <div class="card-head">
+            <h2><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>留言板 <em>Guestbook</em></h2>
+            <span class="grow"></span>
+            <span style="font-size:12.5px;color:var(--faint)">共 24 条</span>
+          </div>
+          <div class="queue">
+            <div class="q-item">
+              <span class="q-ava">日</span>
+              <div class="q-body">
+                <div class="q-head">
+                  <b>日和</b><time>2026-06-05 09:41</time><span class="pill is-pending">待审核</span>
+                </div>
+                <p class="q-text">想跟你换一个友链：晚风的个人小站，日更随笔和技术笔记。</p>
+                <div class="q-actions">
+                  <button class="btn-quiet" type="button" data-toast="已通过并公开这条留言">
+                    <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>通过
+                  </button>
+                  <button class="btn-quiet" type="button" data-toast="回复框已打开">回复</button>
+                  <button class="btn-quiet is-danger" type="button" data-confirm="确定删除这条留言？" data-remove data-done="留言已删除">删除</button>
+                </div>
+              </div>
+            </div>
+            <div class="q-item">
+              <span class="q-ava">橘</span>
+              <div class="q-body">
+                <div class="q-head">
+                  <b>橘子汽水</b><time>2026-06-03 20:12</time><span class="pill">已通过</span>
+                </div>
+                <p class="q-text">第一次来，那个会打字的诗句太喜欢了，可以教我怎么做吗？</p>
+                <div class="q-actions">
+                  <button class="btn-quiet" type="button" data-toast="已取消公开，转为待审核">撤下</button>
+                  <button class="btn-quiet is-danger" type="button" data-confirm="确定删除这条留言？" data-remove data-done="留言已删除">删除</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <aside class="stack">
+          <article class="card">
+            <div class="card-head">
+              <h2><svg viewBox="0 0 24 24"><path d="M14 20V8M18 20V4M6 20v-6M10 20v-9"/></svg>审核概览</h2>
+            </div>
+            <div class="card-body">
+              <ul class="pub-list">
+                <li><span>今日新增</span><b>12 条</b></li>
+                <li><span>待审核</span><b style="color:#c9534a">3 条</b></li>
+                <li><span>自动拦截</span><b>26 条</b></li>
+                <li><span>平均首回</span><b>2.4 小时</b></li>
+              </ul>
+            </div>
+            <div class="card-foot">
+              <span>审核规则：先审后发</span>
+              <a class="link-more" href="settings.html">调整
+                <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+              </a>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <h2><svg viewBox="0 0 24 24"><path d="M12 3l8 4v6c0 4.5-3.4 7.4-8 8-4.6-.6-8-3.5-8-8V7z"/></svg>关键词拦截</h2>
+            </div>
+            <div class="card-body">
+              <div class="chips">
+                <span class="tag-chip">casino</span>
+                <span class="tag-chip">bonus</span>
+                <span class="tag-chip">加微信</span>
+                <span class="tag-chip">代开发票</span>
+                <span class="tag-chip">http://bit.ly</span>
+              </div>
+              <p class="hint" style="margin-top:12px">命中任一关键词即自动转入垃圾箱，可疑链接密度 &gt; 2 同样拦截。</p>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <h2><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 9v.5M12 12.5V16"/></svg>回复提醒</h2>
+            </div>
+            <div class="card-body">
+              <label class="switch" style="margin-bottom:12px">
+                <input type="checkbox" checked><span class="slider"></span>邮件通知新评论
+              </label>
+              <label class="switch" style="margin-bottom:12px">
+                <input type="checkbox"><span class="slider"></span>浏览器桌面通知
+              </label>
+              <label class="switch">
+                <input type="checkbox" checked><span class="slider"></span>回复时 @ 提醒访客
+              </label>
+            </div>
+          </article>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="admin-foot">
+      <p>gblog 控制台 · 与前台共用一套纸片与配色 <b>v2.4.0</b></p>
+      <p>© 2024 – 2026 <b>高桥凉介</b> · <a href="../front/index.html" target="_blank" rel="noopener">回到前台</a></p>
+    </footer>
+  </div>
+</div>
+
+
+<aside class="drawer" id="cmtDrawer" aria-label="评论详情">
+  <div class="drawer-head">
+    <h2>评论详情 <em style="font-style:normal;font-size:11px;letter-spacing:.14em;color:var(--faint);margin-left:8px">DETAIL</em></h2>
+    <button class="icon-btn" type="button" data-close aria-label="关闭">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body">
+    <div class="q-item" style="padding:0;border:0">
+      <span class="q-ava">晚</span>
+      <div class="q-body">
+        <div class="q-head">
+          <b>晚风</b><time>2026-06-06 21:14</time><span class="pill is-pending">待审核</span>
+        </div>
+        <p class="q-text" style="font-size:14px">这段关于「别用不影响工作自欺」写得太真实了，去年我也硬撑到住院。愿我们都学会先照顾自己。</p>
+      </div>
+    </div>
+
+    <div class="field" style="margin-top:18px">
+      <span>所属文章</span>
+      <a class="input" href="../front/post.html" target="_blank" rel="noopener" style="display:block">《当身体被强制暂停》</a>
+    </div>
+
+    <div class="field">
+      <span>来源信息</span>
+      <div class="q-quote" style="margin:0">
+        IP：183.14.***.62 · 广东 深圳<br>
+        UA：Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari/605.1
+      </div>
+    </div>
+
+    <div class="field">
+      <span>回复内容（公开显示）</span>
+      <textarea class="textarea" placeholder="写下你的回复，支持纯文本…" aria-label="回复内容"></textarea>
+      <p class="hint">回复会同步发一封邮件给访客（若已填写邮箱）。</p>
+    </div>
+
+    <label class="switch">
+      <input type="checkbox" checked><span class="slider"></span>同时通过并公开这条评论
+    </label>
+  </div>
+  <div class="drawer-foot">
+    <button class="btn ghost" type="button" data-close>取消</button>
+    <button class="btn" type="button" data-toast="回复已发送，评论已公开" data-close>通过并回复</button>
+  </div>
+</aside>
+
+<div class="overlay"></div>
+<div class="toast-wrap"></div>
+<script src="admin.js"></script>
+</body>
+</html>

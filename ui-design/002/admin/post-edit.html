@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>写文章 · gblog 控制台</title>
+ <meta name="description" content="gblog 管理端控制台。">
+<meta name="theme-color" content="#dce9f2">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="scene" aria-hidden="true">
+  <i class="sun"></i><i class="mt"></i><i class="mt b"></i><i class="water"></i><i class="veil"></i>
+</div>
+
+<div class="shell">
+
+  <aside class="aside">
+    <a class="aside-logo" href="index.html">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="6" r="3"/><circle cx="16" cy="6" r="3"/><circle cx="8" cy="14" r="3"/><circle cx="16" cy="14" r="3"/></svg>
+      <b>gblog</b><em>控制台</em>
+    </a>
+
+    <nav class="aside-nav" aria-label="后台导航">
+      <p class="nav-label">概览</p>
+      <a class="nav-item" href="index.html">
+        <svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-6h4v6"/></svg><span>仪表盘</span>
+      </a>
+
+      <p class="nav-label">内容</p>
+      <a class="nav-item" href="posts.html">
+        <svg viewBox="0 0 24 24"><path d="M5 5h14v14H5z"/><path d="M9 5v14M13 9h4M13 13h4"/></svg><span>文章管理</span><em class="nav-badge">12</em>
+      </a>
+      <a class="nav-item on" href="post-edit.html">
+        <svg viewBox="0 0 24 24"><path d="M4 20h5L20 9l-5-5L4 15z"/><path d="M14 5l5 5"/></svg><span>写文章</span>
+      </a>
+      <a class="nav-item" href="taxonomy.html">
+        <svg viewBox="0 0 24 24"><path d="M4 6h6l2 2h8v10H4z"/><path d="M8 12h8"/></svg><span>分类 · 标签</span>
+      </a>
+      <a class="nav-item" href="comments.html">
+        <svg viewBox="0 0 24 24"><path d="M20 12a7 7 0 0 1-7 7H8l-4 3v-4.5A7 7 0 0 1 13 5a7 7 0 0 1 7 7z"/></svg><span>评论管理</span><em class="nav-badge">3</em>
+      </a>
+      <a class="nav-item" href="media.html">
+        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 13l3-3 3 4 2-2 3 3"/><circle cx="9" cy="9.5" r="1.2"/></svg><span>媒体库</span>
+      </a>
+
+      <p class="nav-label">站点</p>
+      <a class="nav-item" href="links.html">
+        <svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3"/><circle cx="16" cy="10" r="2.4"/><path d="M3.5 19c1-3 3-4.4 5.5-4.4S13.5 16 14.5 19"/></svg><span>友情链接</span>
+      </a>
+      <a class="nav-item" href="users.html">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1-3.6 3.6-5.4 7-5.4s6 1.8 7 5.4"/></svg><span>用户与权限</span>
+      </a>
+      <a class="nav-item" href="settings.html">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M4.2 7.5l2.2 1.3M17.6 15.2l2.2 1.3M4.2 16.5l2.2-1.3M17.6 8.8l2.2-1.3"/></svg><span>站点设置</span>
+      </a>
+    </nav>
+
+    <div class="aside-user">
+      <span class="ava-sm">高</span>
+      <div><b>高桥凉介</b><em>管理员</em></div>
+      <a class="icon-btn" href="login.html" aria-label="退出登录">
+        <svg viewBox="0 0 24 24"><path d="M14 20H6V4h8"/><path d="M18 12H10M15 9l3 3-3 3"/></svg>
+      </a>
+    </div>
+  </aside>
+
+  <div class="main">
+
+    <header class="topbar">
+      <button class="icon-btn" type="button" data-aside-toggle aria-label="收起侧栏">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+      </button>
+
+      <div class="crumb"><a href="index.html">控制台</a><i>/</i><b>写文章</b></div>
+      <span class="grow"></span>
+
+      <label class="search-mini">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+        <input type="search" placeholder="搜索文章、评论…" aria-label="全站搜索">
+        <kbd>⌘K</kbd>
+      </label>
+
+      <button class="icon-btn" type="button" data-theme-btn aria-label="切换夜间纸色">
+        <svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+      </button>
+
+      <div class="menu-wrap">
+        <button class="icon-btn" type="button" data-menu aria-label="通知">
+          <svg viewBox="0 0 24 24"><path d="M18 16V11a6 6 0 1 0-12 0v5l-2 3h16z"/><path d="M10 21h4"/></svg>
+          <i class="dot"></i>
+        </button>
+        <div class="pop">
+          <div class="pop-head"><div><b>通知</b><em>3 条待处理</em></div></div>
+          <div class="pop-list">
+            <a href="comments.html"><i class="tick"></i><div><b>晚风</b> 评论了《当身体被强制暂停》<time>6 分钟前</time></div></a>
+            <a href="comments.html"><i class="tick"></i><div><b>林与</b> 在留言板留下新消息<time>1 小时前</time></div></a>
+            <a href="links.html" class="is-read"><i class="tick"></i><div><b>日和</b> 提交了友链申请<time>昨天 21:40</time></div></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-wrap">
+        <button class="ava-btn" type="button" data-menu aria-label="账户菜单">高</button>
+        <div class="pop">
+          <div class="pop-head">
+            <span class="ava-sm">高</span>
+            <div><b>高桥凉介</b><em>gaoqiao@gblog.dev</em></div>
+          </div>
+          <a class="pop-item" href="users.html">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1-3.6 3.6-5.4 7-5.4s6 1.8 7 5.4"/></svg>个人资料
+          </a>
+          <a class="pop-item" href="settings.html">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M4.2 7.5l2.2 1.3M17.6 15.2l2.2 1.3"/></svg>站点设置
+          </a>
+          <a class="pop-item" href="../front/index.html" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4L10 14"/><path d="M18 14v5H5V6h5"/></svg>查看前台
+          </a>
+          <a class="pop-item is-danger" href="login.html">
+            <svg viewBox="0 0 24 24"><path d="M14 20H6V4h8"/><path d="M18 12H10M15 9l3 3-3 3"/></svg>退出登录
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <div class="page-head">
+        <div>
+          <h1>写文章 <em>Editor</em></h1>
+          <p>左写右看，Ctrl / ⌘ + S 保存草稿。</p>
+        </div>
+        <div class="head-actions">
+          <a class="btn ghost" href="../front/post.html" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.4"/><path d="M2.5 12S6 6.5 12 6.5 21.5 12 21.5 12 18 17.5 12 17.5 2.5 12 2.5 12z"/></svg>预览
+          </a>
+          <button class="btn ghost" type="button" data-toast="草稿已保存">
+            <svg viewBox="0 0 24 24"><path d="M5 5h11l3 3v11H5z"/><path d="M9 5v5h6V5M9 19v-5h6v5"/></svg>存草稿
+          </button>
+          <button class="btn" type="button" data-toast="文章已发布，前台已更新">
+            <svg viewBox="0 0 24 24"><path d="M4 12l6 6L20 6"/></svg>发布
+          </button>
+        </div>
+      </div>
+
+      <div class="editor-grid">
+
+        <article class="card">
+          <div class="card-body" style="padding-bottom:0">
+            <input class="ed-title" type="text" value="当身体被强制暂停" aria-label="文章标题">
+          </div>
+
+          <div class="ed-tools">
+            <button class="tool" type="button" data-insert="h2" title="小标题"><b>H</b></button>
+            <button class="tool" type="button" data-insert="bold" title="加粗"><b>B</b></button>
+            <button class="tool" type="button" data-insert="italic" title="斜体"><i>I</i></button>
+            <span class="sep"></span>
+            <button class="tool" type="button" data-insert="quote" title="引用">
+              <svg viewBox="0 0 24 24"><path d="M7 7h4v6H7zM13 7h4v6h-4z"/><path d="M7 13v2a3 3 0 0 1-2 3M13 13v2a3 3 0 0 1-2 3"/></svg>
+            </button>
+            <button class="tool" type="button" data-insert="ul" title="无序列表">
+              <svg viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11"/><circle cx="5" cy="7" r="1.2"/><circle cx="5" cy="12" r="1.2"/><circle cx="5" cy="17" r="1.2"/></svg>
+            </button>
+            <button class="tool" type="button" data-insert="ol" title="有序列表">
+              <svg viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11"/><path d="M4 6h1v3M4 12h2M4 16h2v2H4"/></svg>
+            </button>
+            <span class="sep"></span>
+            <button class="tool" type="button" data-insert="code" title="代码块">
+              <svg viewBox="0 0 24 24"><path d="M9 7l-4 5 4 5M15 7l4 5-4 5"/></svg>
+            </button>
+            <button class="tool" type="button" data-insert="link" title="链接">
+              <svg viewBox="0 0 24 24"><path d="M10 13a4 4 0 0 0 5.6 0l2.4-2.4a4 4 0 0 0-5.6-5.6L11 6.4"/><path d="M14 11a4 4 0 0 0-5.6 0L6 13.4a4 4 0 0 0 5.6 5.6l1.4-1.4"/></svg>
+            </button>
+            <button class="tool" type="button" data-insert="image" title="图片">
+              <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 13l3-3 3 4 2-2 3 3"/><circle cx="9" cy="9.5" r="1.2"/></svg>
+            </button>
+            <button class="tool" type="button" data-insert="hr" title="分割线">—</button>
+            <span class="sep"></span>
+            <a class="tool" href="media.html" title="从媒体库插入" style="text-decoration:none">媒体库</a>
+          </div>
+
+          <div class="ed-split">
+            <div class="ed-pane">
+              <textarea class="ed-input" data-editor spellcheck="false" aria-label="Markdown 正文">最近一个月，身体用最直接的方式给我上了一课。
+
+## 一、警报其实早就响了
+
+先是持续两周的失眠，然后是长时间的偏头痛。我把这些都归因为「最近有点忙」，直到某天早上起不来床。
+
+> 硬撑不是本事，及时重视才是。别用「不影响工作」自欺。
+
+## 二、我做了三件事
+
+1. 把所有排期往后推了一周，先睡觉。
+2. 每天固定时间散步 30 分钟，不看手机。
+3. 只保留一件必须做的事，其余全部延后。
+
+## 三、恢复到什么程度
+
+- 第 3 天：能连续睡 6 小时
+- 第 7 天：偏头痛频率下降
+- 第 14 天：可以正常写代码，但每天不超过 4 小时
+
+```js
+// 把「休息」也当成一项任务，写进待办
+const rest = { time: "22:30", strict: true };
+```
+
+身体的账，从来都是要还的。只是它允许你分期。</textarea>
+            </div>
+            <div class="ed-pane">
+              <div class="preview" data-preview></div>
+            </div>
+          </div>
+
+          <div class="ed-foot">
+            <span class="autosave"><i></i>已自动保存 · 刚刚</span>
+            <span class="grow"></span>
+            <span><b data-count-chars>0</b> 字</span>
+            <span>·</span>
+            <span><b data-count-lines>0</b> 行</span>
+            <span>·</span>
+            <span>约 <b data-readtime>1</b> 分钟读完</span>
+          </div>
+        </article>
+
+        <aside>
+
+          <article class="card side-card">
+            <h3><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5z"/><path d="M9 5v14"/></svg>发布设置
+              <span class="grow"></span>
+              <span class="pill is-draft">草稿</span>
+            </h3>
+
+            <div class="field">
+              <span>可见性</span>
+              <select class="select" aria-label="可见性">
+                <option>公开 · 所有人可见</option>
+                <option>仅登录用户</option>
+                <option>私密 · 仅自己</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <span>发布时间</span>
+              <input class="input" type="text" value="2026-06-07 22:00" aria-label="发布时间">
+            </div>
+
+            <label class="switch" style="margin:2px 0 14px">
+              <input type="checkbox" checked>
+              <span class="slider"></span>允许评论
+            </label>
+
+            <label class="switch" style="margin:0 0 16px">
+              <input type="checkbox" checked>
+              <span class="slider"></span>置顶到首页
+            </label>
+
+            <button class="btn block" type="button" data-toast="文章已发布，前台已更新">立即发布</button>
+            <button class="btn ghost block" type="button" data-toast="草稿已保存" style="margin-top:8px">保存草稿</button>
+            <p class="hint" style="margin-top:10px;text-align:center">最后编辑：今天 21:48</p>
+          </article>
+
+          <article class="card side-card">
+            <h3><svg viewBox="0 0 24 24"><path d="M4 6h6l2 2h8v10H4z"/></svg>分类与标签</h3>
+
+            <div class="field">
+              <span>分类</span>
+              <select class="select" aria-label="分类">
+                <option>生活日常</option>
+                <option>建站项目</option>
+                <option>软件推荐</option>
+                <option>经验分享</option>
+                <option>实用技巧</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <span>标签</span>
+              <div class="tag-input">
+                <span class="tag-chip">生病<button type="button" aria-label="移除标签">×</button></span>
+                <span class="tag-chip">系统维护<button type="button" aria-label="移除标签">×</button></span>
+                <input type="text" placeholder="回车添加…" aria-label="添加标签">
+              </div>
+              <p class="hint">最多 6 个，选中已有标签可直接复用。</p>
+            </div>
+          </article>
+
+          <article class="card side-card">
+            <h3><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 13l3-3 3 4 2-2 3 3"/></svg>封面图
+              <span class="grow"></span>
+              <a class="link-more" href="media.html">选图</a>
+            </h3>
+            <div class="cover-pick">
+              <span class="swap">更换</span>
+              <b>当身体被强制暂停</b>
+              <span>@高桥凉介 · 渐变默认封面</span>
+            </div>
+            <p class="hint" style="margin-top:10px">建议 1200 × 900，未选时用文章标题自动生成。</p>
+          </article>
+
+          <article class="card side-card">
+            <h3><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>摘要与链接</h3>
+
+            <div class="field">
+              <span>别名（URL）</span>
+              <input class="input" type="text" value="body-forced-pause" aria-label="文章别名">
+              <p class="hint">/post/body-forced-pause</p>
+            </div>
+
+            <div class="field">
+              <span>摘要 <em>*</em></span>
+              <textarea class="textarea" aria-label="文章摘要">生病的经历让我明白：别用「不影响工作」自欺。失眠、疼痛都是身体的警报，硬撑不是本事，及时重视才是。</textarea>
+              <p class="hint">用于列表卡片和搜索结果，建议 60 – 120 字。</p>
+            </div>
+          </article>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="admin-foot">
+      <p>gblog 控制台 · 与前台共用一套纸片与配色 <b>v2.4.0</b></p>
+      <p>© 2024 – 2026 <b>高桥凉介</b> · <a href="../front/index.html" target="_blank" rel="noopener">回到前台</a></p>
+    </footer>
+  </div>
+</div>
+
+<div class="overlay"></div>
+<div class="toast-wrap"></div>
+<script src="admin.js"></script>
+</body>
+</html>
