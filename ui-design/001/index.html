@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>星屑札记 · Stardust Notes</title>
+<meta name="description" content="一个关于代码、夜色与缓慢生活的个人博客。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- 背景：极光色块 + 细网格 + 噪点 -->
+<div class="aurora" aria-hidden="true">
+  <span class="blob blob-1" data-depth="26"></span>
+  <span class="blob blob-2" data-depth="-18"></span>
+  <span class="blob blob-3" data-depth="40"></span>
+  <span class="blob blob-4" data-depth="-32"></span>
+  <span class="mesh"></span>
+  <span class="grain"></span>
+</div>
+
+<!-- 悬浮玻璃导航 -->
+<header class="topbar glass">
+  <a class="brand" href="#top">
+    <span class="brand-mark">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 2.5l2.1 6.2 6.4.2-5.1 3.9 1.8 6.2L12 15.4 6.8 19l1.8-6.2L3.5 8.9l6.4-.2z"/>
+      </svg>
+    </span>
+    <span class="brand-text">星屑札记<em>Stardust Notes</em></span>
+  </a>
+
+  <nav class="nav" aria-label="主导航">
+    <a href="#top" class="is-active">首页</a>
+    <a href="#posts">文章</a>
+    <a href="#posts">实验室</a>
+    <a href="#foot">关于</a>
+  </nav>
+
+  <div class="topbar-tools">
+    <button class="icon-btn" type="button" aria-label="搜索">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+    </button>
+    <button class="icon-btn" type="button" aria-label="邮件订阅">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M4 7.5l8 5.5 8-5.5"/></svg>
+    </button>
+    <button class="avatar-btn" type="button" aria-label="个人中心">林</button>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- 顶部双卡：名片 + 播放器 -->
+  <section class="hero">
+    <article class="card profile glass reveal">
+      <div class="profile-head">
+        <div class="avatar">
+          <span class="avatar-ring"></span>
+          <span class="avatar-face">林</span>
+          <span class="avatar-status" title="在线"></span>
+        </div>
+        <div class="profile-id">
+          <p class="eyebrow">Hello, wanderer</p>
+          <h1>林间<em>Lin</em></h1>
+          <p class="tagline">在屏幕与夜色之间，写点不着急的东西。</p>
+        </div>
+      </div>
+
+      <ul class="stats">
+        <li><b class="num">42</b><span>文章</span></li>
+        <li><b class="num">168</b><span>说说</span></li>
+        <li><b class="num">97</b><span>照片</span></li>
+        <li class="stats-divider" aria-hidden="true"></li>
+        <li><b class="num">1.2k</b><span>订阅</span></li>
+      </ul>
+
+      <div class="profile-foot">
+        <div class="socials">
+          <a href="#" aria-label="GitHub" class="icon-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.3-4-2.2-5.5-2.8M15 21v-3.4c0-1 .1-1.4-.5-2 2.3-.3 4.5-1.2 4.5-5.2a4 4 0 0 0-1.1-2.8 3.7 3.7 0 0 0-.1-2.8s-1-.3-3.3 1.3a11 11 0 0 0-5.8 0C6.4 4.5 5.4 4.8 5.4 4.8a3.7 3.7 0 0 0-.1 2.8A4 4 0 0 0 4.2 10.4c0 4 2.2 4.9 4.5 5.2-.6.6-.6 1.2-.5 2V21"/></svg></a>
+          <a href="#" aria-label="X" class="icon-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg></a>
+          <a href="#" aria-label="RSS" class="icon-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="1.6" fill="currentColor" stroke="none"/><path d="M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14"/></svg></a>
+        </div>
+        <p class="location">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          中国 · <span id="localTime">--:--</span>
+        </p>
+      </div>
+    </article>
+
+    <article class="card player glass reveal" data-playable>
+      <div class="player-top">
+        <span class="label-mono">Now Playing</span>
+        <span class="dot-live"><i></i>59人正在听</span>
+      </div>
+
+      <div class="player-body">
+        <div class="disc">
+          <span class="disc-grooves"></span>
+          <span class="disc-label">雨</span>
+        </div>
+        <div class="track">
+          <h2 class="track-name">雨 爱</h2>
+          <p class="track-artist">杨丞琳 · Cloud Music</p>
+          <p class="track-lyric" id="lyric">作词：Wonderful</p>
+        </div>
+      </div>
+
+      <div class="player-progress">
+        <span class="t" id="tCur">00:00</span>
+        <div class="bar" id="bar" role="progressbar" aria-label="播放进度"><span id="fill"></span></div>
+        <span class="t" id="tAll">04:20</span>
+      </div>
+
+      <div class="player-controls">
+        <button class="icon-btn sm" type="button" aria-label="上一首"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14L8 12zM6 5v14" /></svg></button>
+        <button class="play-btn" id="playBtn" type="button" aria-label="播放">
+          <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5l10 6.5-10 6.5z" fill="currentColor" stroke="none"/></svg>
+          <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg>
+        </button>
+        <button class="icon-btn sm" type="button" aria-label="下一首"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14l10-7zM18 5v14"/></svg></button>
+      </div>
+    </article>
+  </section>
+
+  <!-- 一句话公告 -->
+  <div class="note glass reveal">
+    <span class="note-tag">置顶</span>
+    <p>把博客做成一块玻璃：能透过去看见远方，也能照见自己。</p>
+    <a href="#posts" class="note-link">去看看 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a>
+  </div>
+
+  <!-- 文章列表 -->
+  <section class="posts" id="posts">
+    <div class="section-head">
+      <h2>最新文章<em>Latest logs</em></h2>
+      <div class="filters" role="tablist" aria-label="文章分类">
+        <button class="chip is-on" data-filter="all" type="button">全部</button>
+        <button class="chip" data-filter="dev" type="button">前端</button>
+        <button class="chip" data-filter="life" type="button">随笔</button>
+        <button class="chip" data-filter="design" type="button">设计</button>
+        <button class="chip" data-filter="think" type="button">思考</button>
+      </div>
+    </div>
+
+    <div class="posts-grid">
+      <a class="post-card glass featured reveal" href="#" data-cat="dev">
+        <div class="post-text">
+          <div class="post-tags"><span>前端</span><span>CSS</span></div>
+          <h3>把博客做成一块玻璃：毛玻璃质感的三层实现</h3>
+          <p>从 backdrop-filter 的性能代价，到边缘高光、噪点与色彩溢出——本文用一个首页卡片，讲清楚「像玻璃」到底靠哪三层。</p>
+          <div class="post-meta">
+            <span>2026 · 06 · 12</span><i></i><span>12 分钟</span><i></i><span>1.4k 阅读</span>
+          </div>
+        </div>
+        <div class="post-art art-1" aria-hidden="true"><span class="art-tag">Featured</span></div>
+      </a>
+
+      <a class="post-card glass reveal" href="#" data-cat="life">
+        <div class="post-art art-2" aria-hidden="true"></div>
+        <div class="post-tags"><span>随笔</span><span>夜色</span></div>
+        <h3>在凌晨两点写代码的人</h3>
+        <p>夜里没有更聪明，只是更安静。记录一段连续三个月在深夜写东西的作息实验。</p>
+        <div class="post-meta"><span>2026 · 05 · 28</span><i></i><span>6 分钟</span></div>
+      </a>
+
+      <a class="post-card glass reveal" href="#" data-cat="design">
+        <div class="post-art art-3" aria-hidden="true"></div>
+        <div class="post-tags"><span>设计</span><span>排版</span></div>
+        <h3>中文排版里那些被忽略的呼吸感</h3>
+        <p>行高、字距、标点挤压，与一个只改了三行 CSS 的页面。</p>
+        <div class="post-meta"><span>2026 · 05 · 09</span><i></i><span>9 分钟</span></div>
+      </a>
+
+      <a class="post-card glass reveal" href="#" data-cat="dev">
+        <div class="post-art art-4" aria-hidden="true"></div>
+        <div class="post-tags"><span>前端</span><span>Canvas</span></div>
+        <h3>用 Canvas 画一场极光</h3>
+        <p>三百行代码，一块会呼吸的渐变背景，和它背后的噪声函数。</p>
+        <div class="post-meta"><span>2026 · 04 · 21</span><i></i><span>15 分钟</span></div>
+      </a>
+
+      <a class="post-card glass reveal" href="#" data-cat="think">
+        <div class="post-art art-5" aria-hidden="true"></div>
+        <div class="post-tags"><span>思考</span><span>习惯</span></div>
+        <h3>关于延迟满足的一场小实验</h3>
+        <p>我把手机放在另一个房间待了三十天，结论比想象中平淡。</p>
+        <div class="post-meta"><span>2026 · 04 · 02</span><i></i><span>8 分钟</span></div>
+      </a>
+    </div>
+
+    <p class="empty-tip" id="emptyTip" hidden>这个分类还没有文章，换个标签看看？</p>
+  </section>
+
+  <footer class="foot" id="foot">
+    <p>© 2024 – 2026 星屑札记 · Designed &amp; built by Lin</p>
+    <p class="foot-links"><a href="#">RSS</a><a href="#">友链</a><a href="#">归档</a></p>
+  </footer>
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
