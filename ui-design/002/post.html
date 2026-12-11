@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>博客系统核心设计总览 · 柿子湾笔记</title>
+<title>博客系统核心设计总览 · gblog</title>
 <meta name="description" content="从技术选型、开发权衡到最终上线的全栈实践。">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -177,7 +177,7 @@
   <div class="head-inner">
     <a class="logo" href="index.html">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="6" r="3"/><circle cx="16" cy="6" r="3"/><circle cx="8" cy="14" r="3"/><circle cx="16" cy="14" r="3"/></svg>
-      <span>柿子湾笔记</span>
+      <span>gblog</span>
     </a>
 
     <p class="head-title" id="headTitle" aria-hidden="true"></p>
@@ -214,6 +214,9 @@
       <button class="tool-btn" id="focusBtn" type="button" aria-label="沉浸阅读">
         <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
       </button>
+      <button class="tool-btn" type="button" aria-label="个人主页">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1-3.6 3.6-5.4 7-5.4s6 1.8 7 5.4"/></svg>
+      </button>
     </div>
   </div>
 </header>
@@ -236,8 +239,8 @@
         <p class="article-lead">从技术选型、开发权衡到最终上线的全栈实践。写给同样想把博客做成自己会读的那种页面的开发者。</p>
 
         <div class="article-meta">
-          <span class="article-ava" aria-hidden="true">榆</span>
-          <b>阿榆</b>
+          <span class="article-ava" aria-hidden="true">高</span>
+          <b>高桥凉介</b>
           <span class="dot"></span>
           <span>1,204 次阅读</span>
           <span class="dot"></span>
@@ -267,7 +270,7 @@
 
         <p>站点没有构建步骤，所有文件都可以直接扔到静态托管的目录里：</p>
 
-        <pre class="code" data-lang="bash"><code>persimmon-bay/
+        <pre class="code" data-lang="bash"><code>gblog/
 ├── index.html
 ├── archive.html
 ├── category.html
@@ -484,9 +487,9 @@ rsync -av --delete ./dist/ user@host:/var/www/blog</code></pre>
             </div>
             <ul class="cmt-children">
               <li class="cmt-item is-child">
-                <span class="cmt-ava is-author" aria-hidden="true">榆</span>
+                <span class="cmt-ava is-author" aria-hidden="true">高</span>
                 <div class="cmt-body">
-                  <p class="cmt-meta"><b>阿榆</b><span class="cmt-badge">作者</span><span class="cmt-time">3 天前</span></p>
+                  <p class="cmt-meta"><b>高桥凉介</b><span class="cmt-badge">作者</span><span class="cmt-time">3 天前</span></p>
                   <p class="cmt-text">对，翻页的时候心里有个数，读起来也从容。</p>
                 </div>
               </li>
@@ -517,9 +520,9 @@ rsync -av --delete ./dist/ user@host:/var/www/blog</code></pre>
             </div>
             <ul class="cmt-children">
               <li class="cmt-item is-child">
-                <span class="cmt-ava is-author" aria-hidden="true">榆</span>
+                <span class="cmt-ava is-author" aria-hidden="true">高</span>
                 <div class="cmt-body">
-                  <p class="cmt-meta"><b>阿榆</b><span class="cmt-badge">作者</span><span class="cmt-time">6 天前</span></p>
+                  <p class="cmt-meta"><b>高桥凉介</b><span class="cmt-badge">作者</span><span class="cmt-time">6 天前</span></p>
                   <p class="cmt-text">就是这篇页面本身的做法：一个几十行的分词函数，按注释、字符串、关键字切一遍，包上 span 上色。过两天单独写一篇。</p>
                 </div>
               </li>
@@ -646,7 +649,7 @@ rsync -av --delete ./dist/ user@host:/var/www/blog</code></pre>
     </div>
 
     <div class="foot-base">
-      <p>© 2024 – 2026 By <b>阿榆</b> · 记录生活，也记录代码</p>
+      <p>© 2024 – 2026 By <b>高桥凉介</b> · 记录生活，也记录代码</p>
       <p class="beian">本站由纯 HTML / CSS / JS 手写而成 · 无任何第三方依赖</p>
     </div>
   </div>
@@ -663,5 +666,6 @@ rsync -av --delete ./dist/ user@host:/var/www/blog</code></pre>
 
 <script src="post.js"></script>
 <script src="comments.js"></script>
+<script src="overlay.js"></script>
 </body>
 </html>
