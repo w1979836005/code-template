@@ -15,11 +15,6 @@ public class PostAddRequest {
     private String content;
 
     /**
-     * 状态：0草稿 1已发布 3审核中（不传默认草稿）
-     */
-    private Integer status;
-
-    /**
      * 摘要
      */
     private String summary;
@@ -38,4 +33,10 @@ public class PostAddRequest {
      * 可见性：0公开 1私密（不传默认公开）
      */
     private Integer visibility;
+
+    /**
+     * 是否提交审核：true提交审核（审核开关关闭时直接发布） false保存草稿（不传默认保存草稿）
+     * 内容状态、审核状态由后端按流转规则计算，前端不能直接指定
+     */
+    private Boolean submitAudit;
 }

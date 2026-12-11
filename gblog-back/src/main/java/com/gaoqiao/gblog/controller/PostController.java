@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.*;
 /**
  * 帖子控制器
  */
-//todo user和post接口待优化封装一下常量，例如gender或者post的状态
 @RestController
 @RequestMapping("/post")
 public class PostController {
@@ -23,7 +22,7 @@ public class PostController {
     private PostService postService;
 
     /**
-     * 新增帖子（登录都可以发布）
+     * 新增帖子（登录都可以发布，可保存草稿或提交审核）
      * @param postAddRequest 帖子新增请求体
      * @return 帖子详情视图
      */
@@ -76,7 +75,43 @@ public class PostController {
     }
 
     /**
-     * 分页查询帖子（游客只能看到已发布且公开的帖子）
+     * 提交审核（作者提交自己的帖子，审核开关关闭时提交即发布）
+     * @param id 帖子id
+     * @return 提交后的帖子详情
+     */
+    @PostMapping("/submit-audit")
+    @AuthCheck(userRole = UserRoleEnum.USER)
+    public BaseResponse<PostDetailVO> submitAudit(@RequestParam Long id) {
+        PostDetailVO postDetailVO = postService.submitAudit(id);
+        return ResultUtil.success(postDetailVO);
+    }
+
+    /**
+     * 审核帖子（管理员通过即发布，拒绝则退回草稿并记录原因）
+     * @param postAuditRequest 审核请求体
+     * @return 审核后的帖子详情
+     */
+    @PostMapping("/audit")
+    @AuthCheck(userRole = UserRoleEnum.ADMIN)
+    public BaseResponse<PostDetailVO> auditPost(@RequestBody PostAuditRequest postAuditRequest) {
+        PostDetailVO postDetailVO = postService.auditPost(postAuditRequest);
+        return ResultUtil.success(postDetailVO);
+    }
+
+    /**
+     * 下线帖子（管理员，审核状态保持不变）
+     * @param id 帖子id
+     * @return 下线后的帖子详情
+     */
+    @PostMapping("/offline")
+    @AuthCheck(userRole = UserRoleEnum.ADMIN)
+    public BaseResponse<PostDetailVO> offlinePost(@RequestParam Long id) {
+        PostDetailVO postDetailVO = postService.offlinePost(id);
+        return ResultUtil.success(postDetailVO);
+    }
+
+    /**
+     * 分页查询帖子（游客只能看到满足前台可见条件的帖子）
      * @param postQueryRequest 帖子查询请求体
      * @return 分页结果
      */

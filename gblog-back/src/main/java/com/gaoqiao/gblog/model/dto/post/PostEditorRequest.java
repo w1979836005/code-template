@@ -4,7 +4,7 @@ import lombok.Data;
 
 /**
  * 用户编辑自己帖子的请求体
- * 只能改自己的帖子，状态只能保存草稿或发布
+ * 只能改自己的帖子，状态流转走提交审核、审核、下线各自的接口
  */
 @Data
 public class PostEditorRequest {
@@ -22,11 +22,6 @@ public class PostEditorRequest {
      * 内容（Markdown内容，支持解析）
      */
     private String content;
-
-    /**
-     * 状态：0草稿 1已发布
-     */
-    private Integer status;
 
     /**
      * 摘要
@@ -47,4 +42,10 @@ public class PostEditorRequest {
      * 可见性：0公开 1私密
      */
     private Integer visibility;
+
+    /**
+     * 是否提交审核：true提交审核（审核开关关闭时直接发布） false保存草稿（退回未提交）
+     * 不传只改内容，内容状态和审核状态保持不变
+     */
+    private Boolean submitAudit;
 }

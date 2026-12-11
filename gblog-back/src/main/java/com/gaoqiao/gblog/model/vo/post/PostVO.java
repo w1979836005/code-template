@@ -25,9 +25,14 @@ public class PostVO {
     private String title;
 
     /**
-     * 状态：0草稿 1已发布 2下线 3审核中
+     * 内容状态：0草稿 1已发布 2已下线
      */
     private Integer status;
+
+    /**
+     * 审核状态：0未提交 1待审核 2审核通过 3审核拒绝
+     */
+    private Integer auditStatus;
 
     /**
      * 摘要

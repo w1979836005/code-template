@@ -10,6 +10,10 @@
             <result property="title" column="title" />
             <result property="content" column="content" />
             <result property="status" column="status" />
+            <result property="auditStatus" column="audit_status" />
+            <result property="auditRemark" column="audit_remark" />
+            <result property="auditUserId" column="audit_user_id" />
+            <result property="auditTime" column="audit_time" />
             <result property="summary" column="summary" />
             <result property="coverImage" column="cover_image" />
             <result property="publishedAt" column="published_at" />
@@ -22,8 +26,8 @@
     </resultMap>
 
     <sql id="Base_Column_List">
-        id,user_id,title,content,status,summary,cover_image,
-        published_at,view_count,allow_comment,visibility,create_time,
-        update_time,is_delete
+        id,user_id,title,content,status,audit_status,audit_remark,audit_user_id,
+        audit_time,summary,cover_image,published_at,view_count,allow_comment,
+        visibility,create_time,update_time,is_delete
     </sql>
 </mapper>

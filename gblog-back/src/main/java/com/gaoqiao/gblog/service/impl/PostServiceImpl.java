@@ -7,6 +7,7 @@ import com.gaoqiao.gblog.common.DeleteRequest;
 import com.gaoqiao.gblog.common.ErrorCode;
 import com.gaoqiao.gblog.common.PageResult;
 import com.gaoqiao.gblog.common.UserRoleEnum;
+import com.gaoqiao.gblog.constant.PostConstant;
 import com.gaoqiao.gblog.exception.BusinessException;
 import com.gaoqiao.gblog.model.domain.Post;
 import com.gaoqiao.gblog.model.dto.post.*;
@@ -17,6 +18,7 @@ import com.gaoqiao.gblog.service.PostService;
 import com.gaoqiao.gblog.mapper.PostMapper;
 import com.gaoqiao.gblog.utils.AuthUtil;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -32,16 +34,14 @@ import java.util.List;
 @Service
 public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
     implements PostService{
-    /** 状态：草稿 */
-    private static final int STATUS_DRAFT = 0;
-    /** 状态：已发布 */
-    private static final int STATUS_PUBLISHED = 1;
-    /** 状态：下线 */
-    private static final int STATUS_OFFLINE = 2;
-    /** 状态：审核中 */
-    private static final int STATUS_AUDITING = 3;
-    /** 可见性：公开 */
-    private static final int VISIBILITY_PUBLIC = 0;
+    /**
+     * 审核开关：打开时提交审核进入待审核；关闭时提交即发布（配置项 gblog.post.audit-enabled）
+     */
+    private final boolean auditEnabled;
+
+    public PostServiceImpl(@Value("${gblog.post.audit-enabled:true}") boolean auditEnabled) {
+        this.auditEnabled = auditEnabled;
+    }
 
     @Override
     public PostDetailVO addPost(PostAddRequest postAddRequest) {
@@ -56,18 +56,16 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         post.setContent(postAddRequest.getContent());
         post.setSummary(postAddRequest.getSummary());
         post.setCoverImage(postAddRequest.getCoverImage());
-        //状态：不传默认草稿，用户不能自己直接下线
-        int status = postAddRequest.getStatus() == null ? STATUS_DRAFT : postAddRequest.getStatus();
-        if(status == STATUS_OFFLINE) {
-            throw new BusinessException(ErrorCode.PARAM_ERROR, "状态不合法，只能是草稿、已发布或审核中");
-        }
-        post.setStatus(status);
         //评论开关：不传默认允许；可见性：不传默认公开
-        post.setAllowComment(postAddRequest.getAllowComment() == null ? 0 : postAddRequest.getAllowComment());
-        post.setVisibility(postAddRequest.getVisibility() == null ? VISIBILITY_PUBLIC : postAddRequest.getVisibility());
-        //直接发布时补发布时间
-        if(status == STATUS_PUBLISHED) {
-            post.setPublishedAt(new Date());
+        post.setAllowComment(postAddRequest.getAllowComment() == null
+                ? PostConstant.ALLOW_COMMENT_YES : postAddRequest.getAllowComment());
+        post.setVisibility(postAddRequest.getVisibility() == null
+                ? PostConstant.VISIBILITY_PUBLIC : postAddRequest.getVisibility());
+        //不传默认保存草稿；传true表示提交审核
+        if(Boolean.TRUE.equals(postAddRequest.getSubmitAudit())) {
+            applySubmitAudit(post);
+        } else {
+            applySaveDraft(post);
         }
         //入库（创建时间、更新时间、浏览量由数据库维护）
         boolean result = this.save(post);
@@ -130,13 +128,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         if(postUpdateRequest.getVisibility() != null) {
             updatePost.setVisibility(postUpdateRequest.getVisibility());
         }
-        //状态：管理员可以改成任意状态，首次发布时补发布时间
-        if(postUpdateRequest.getStatus() != null) {
-            updatePost.setStatus(postUpdateRequest.getStatus());
-            if(postUpdateRequest.getStatus() == STATUS_PUBLISHED && exist.getPublishedAt() == null) {
-                updatePost.setPublishedAt(new Date());
-            }
-        }
+        //状态流转不在这里改：提交审核、审核、下线走各自的接口
         //入库更新（更新时间由数据库自动维护）
         boolean result = this.updateById(updatePost);
         if(!result) {
@@ -178,19 +170,13 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         if(postEditorRequest.getVisibility() != null) {
             updatePost.setVisibility(postEditorRequest.getVisibility());
         }
-        //状态：用户只能保存草稿或发布，下线、审核中由管理员控制
-        if(postEditorRequest.getStatus() != null) {
-            int status = postEditorRequest.getStatus();
-            if(status != STATUS_DRAFT && status != STATUS_PUBLISHED) {
-                throw new BusinessException(ErrorCode.PARAM_ERROR, "状态不合法，只能保存草稿或发布");
-            }
-            //被管理员下线的帖子，不能自己重新发布
-            if(exist.getStatus() != null && exist.getStatus() == STATUS_OFFLINE) {
-                throw new BusinessException(ErrorCode.NO_PERMISSION, "该帖子已被下线，请联系管理员");
-            }
-            updatePost.setStatus(status);
-            if(status == STATUS_PUBLISHED && exist.getPublishedAt() == null) {
-                updatePost.setPublishedAt(new Date());
+        //状态：不传只改内容不动状态；true提交审核（开关关闭时直接发布）；false退回草稿
+        if(postEditorRequest.getSubmitAudit() != null) {
+            if(Boolean.TRUE.equals(postEditorRequest.getSubmitAudit())) {
+                checkCanSubmitAudit(exist);
+                applySubmitAudit(updatePost);
+            } else {
+                applySaveDraft(updatePost);
             }
         }
         //入库更新（更新时间由数据库自动维护）
@@ -203,26 +189,110 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
     }
 
     @Override
+    public PostDetailVO submitAudit(Long id) {
+        if(id == null || id < 1) {
+            throw new BusinessException(ErrorCode.PARAM_ERROR, "传入id不合法");
+        }
+        Post exist = getPostById(id);
+        //只有作者本人能提交自己的帖子
+        LoginUser loginUser = requireLoginUser();
+        if(!loginUser.getUserId().equals(exist.getUserId())) {
+            throw new BusinessException(ErrorCode.NO_PERMISSION);
+        }
+        checkCanSubmitAudit(exist);
+        Post updatePost = new Post();
+        updatePost.setId(exist.getId());
+        applySubmitAudit(updatePost);
+        boolean result = this.updateById(updatePost);
+        if(!result) {
+            throw new BusinessException(ErrorCode.ERROR, "提交审核失败，请重试");
+        }
+        return toDetailVO(getPostById(id));
+    }
+
+    @Override
+    public PostDetailVO auditPost(PostAuditRequest postAuditRequest) {
+        //校验请求参数
+        validateAuditRequest(postAuditRequest);
+        //只审核待审核的帖子，避免重复审核覆盖结果
+        Post exist = getPostById(postAuditRequest.getId());
+        if(exist.getAuditStatus() == null
+                || exist.getAuditStatus() != PostConstant.AUDIT_STATUS_PENDING) {
+            throw new BusinessException(ErrorCode.PARAM_ERROR, "该帖子不在待审核状态");
+        }
+        //审核人从token里取
+        LoginUser auditor = requireLoginUser();
+        Date now = new Date();
+        Post updatePost = new Post();
+        updatePost.setId(exist.getId());
+        updatePost.setAuditUserId(auditor.getUserId());
+        updatePost.setAuditTime(now);
+        if(StringUtils.hasText(postAuditRequest.getRemark())) {
+            updatePost.setAuditRemark(postAuditRequest.getRemark().trim());
+        }
+        if(Boolean.TRUE.equals(postAuditRequest.getApproved())) {
+            //审核通过：帖子发布
+            updatePost.setStatus(PostConstant.STATUS_PUBLISHED);
+            updatePost.setAuditStatus(PostConstant.AUDIT_STATUS_PASSED);
+            updatePost.setPublishedAt(now);
+        } else {
+            //审核拒绝：退回草稿，拒绝原因必填
+            updatePost.setStatus(PostConstant.STATUS_DRAFT);
+            updatePost.setAuditStatus(PostConstant.AUDIT_STATUS_REJECTED);
+            updatePost.setAuditRemark(postAuditRequest.getRemark().trim());
+        }
+        boolean result = this.updateById(updatePost);
+        if(!result) {
+            throw new BusinessException(ErrorCode.ERROR, "审核失败，请重试");
+        }
+        return toDetailVO(getPostById(exist.getId()));
+    }
+
+    @Override
+    public PostDetailVO offlinePost(Long id) {
+        if(id == null || id < 1) {
+            throw new BusinessException(ErrorCode.PARAM_ERROR, "传入id不合法");
+        }
+        Post exist = getPostById(id);
+        if(exist.getStatus() != null && exist.getStatus() == PostConstant.STATUS_OFFLINE) {
+            throw new BusinessException(ErrorCode.PARAM_ERROR, "该帖子已经是下线状态");
+        }
+        Post updatePost = new Post();
+        updatePost.setId(exist.getId());
+        //下线只改内容状态，审核状态保持不变
+        updatePost.setStatus(PostConstant.STATUS_OFFLINE);
+        boolean result = this.updateById(updatePost);
+        if(!result) {
+            throw new BusinessException(ErrorCode.ERROR, "下线失败，请重试");
+        }
+        return toDetailVO(getPostById(id));
+    }
+
+    @Override
     public PageResult<PostVO> listPost(PostQueryRequest postQueryRequest) {
         //校验分页参数
         validateQueryRequest(postQueryRequest);
         //构建查询条件
         LambdaQueryWrapper<Post> queryWrapper = new LambdaQueryWrapper<>();
         //列表不查正文（mediumtext 字段，只有详情才需要）
-        queryWrapper.select(Post::getId, Post::getUserId, Post::getTitle, Post::getStatus, Post::getSummary,
-                Post::getCoverImage, Post::getPublishedAt, Post::getViewCount, Post::getAllowComment,
-                Post::getVisibility, Post::getCreateTime, Post::getUpdateTime);
+        queryWrapper.select(Post::getId, Post::getUserId, Post::getTitle, Post::getStatus, Post::getAuditStatus,
+                Post::getSummary, Post::getCoverImage, Post::getPublishedAt, Post::getViewCount,
+                Post::getAllowComment, Post::getVisibility, Post::getCreateTime, Post::getUpdateTime);
         //关键词：标题模糊匹配
         queryWrapper.like(StringUtils.hasText(postQueryRequest.getKeyword()), Post::getTitle, postQueryRequest.getKeyword());
         queryWrapper.eq(postQueryRequest.getUserId() != null, Post::getUserId, postQueryRequest.getUserId());
         queryWrapper.eq(postQueryRequest.getAllowComment() != null, Post::getAllowComment, postQueryRequest.getAllowComment());
-        //管理员可以按状态、可见性查所有帖子；普通用户和游客只能看已发布且公开的帖子
+        //管理员可以按内容状态、审核状态、可见性查所有帖子；普通用户和游客只能看前台可见的帖子
         if(isAdmin()) {
             queryWrapper.eq(postQueryRequest.getStatus() != null, Post::getStatus, postQueryRequest.getStatus());
+            queryWrapper.eq(postQueryRequest.getAuditStatus() != null, Post::getAuditStatus, postQueryRequest.getAuditStatus());
             queryWrapper.eq(postQueryRequest.getVisibility() != null, Post::getVisibility, postQueryRequest.getVisibility());
         } else {
-            queryWrapper.eq(Post::getStatus, STATUS_PUBLISHED);
-            queryWrapper.eq(Post::getVisibility, VISIBILITY_PUBLIC);
+            //前台可见条件：已发布 且 审核通过 且 公开 且 已到发布时间
+            queryWrapper.eq(Post::getStatus, PostConstant.STATUS_PUBLISHED);
+            queryWrapper.eq(Post::getAuditStatus, PostConstant.AUDIT_STATUS_PASSED);
+            queryWrapper.eq(Post::getVisibility, PostConstant.VISIBILITY_PUBLIC);
+            queryWrapper.le(Post::getPublishedAt, new Date());
         }
         //按发布时间倒序，草稿没有发布时间再按创建时间倒序
         queryWrapper.orderByDesc(Post::getPublishedAt);
@@ -244,12 +314,10 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             throw new BusinessException(ErrorCode.PARAM_ERROR, "传入id不合法");
         }
         Post post = getPostById(id);
-        //未发布或不公开的帖子，只有作者本人和管理员能看
+        //不满足前台可见条件的帖子，只有作者本人和管理员能看
         LoginUser loginUser = AuthUtil.getLoginUser();
         boolean isAuthor = loginUser != null && loginUser.getUserId().equals(post.getUserId());
-        boolean visible = post.getStatus() != null && post.getStatus() == STATUS_PUBLISHED
-                && post.getVisibility() != null && post.getVisibility() == VISIBILITY_PUBLIC;
-        if(!visible && !isAuthor && !isAdmin()) {
+        if(!isVisibleToReader(post) && !isAuthor && !isAdmin()) {
             throw new BusinessException(ErrorCode.NO_PERMISSION);
         }
         PostDetailVO postDetailVO = toDetailVO(post);
@@ -257,6 +325,71 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         this.lambdaUpdate().eq(Post::getId, id).setSql("view_count = view_count + 1").update();
         postDetailVO.setViewCount((post.getViewCount() == null ? 0L : post.getViewCount()) + 1);
         return postDetailVO;
+    }
+
+    /**
+     * 保存草稿：内容状态为草稿，审核状态回到未提交
+     * @param post 待写入的帖子对象
+     */
+    private void applySaveDraft(Post post) {
+        post.setStatus(PostConstant.STATUS_DRAFT);
+        post.setAuditStatus(PostConstant.AUDIT_STATUS_NOT_SUBMITTED);
+    }
+
+    /**
+     * 提交审核：审核开关打开时进入待审核；关闭时直接发布并补发布时间
+     * @param post 待写入的帖子对象
+     */
+    private void applySubmitAudit(Post post) {
+        if(auditEnabled) {
+            post.setStatus(PostConstant.STATUS_DRAFT);
+            post.setAuditStatus(PostConstant.AUDIT_STATUS_PENDING);
+        } else {
+            post.setStatus(PostConstant.STATUS_PUBLISHED);
+            post.setAuditStatus(PostConstant.AUDIT_STATUS_PASSED);
+            post.setPublishedAt(new Date());
+        }
+    }
+
+    /**
+     * 校验帖子当前状态能不能再提交审核
+     * @param exist 数据库中的帖子
+     */
+    private void checkCanSubmitAudit(Post exist) {
+        //被管理员下线的帖子，作者不能自己重新提交
+        if(exist.getStatus() != null && exist.getStatus() == PostConstant.STATUS_OFFLINE) {
+            throw new BusinessException(ErrorCode.NO_PERMISSION, "该帖子已被下线，请联系管理员");
+        }
+        //审核中的帖子不能重复提交
+        if(exist.getAuditStatus() != null && exist.getAuditStatus() == PostConstant.AUDIT_STATUS_PENDING) {
+            throw new BusinessException(ErrorCode.PARAM_ERROR, "该帖子正在审核中，请勿重复提交");
+        }
+        //审核开关打开时，已审核通过并发布的帖子不需要再提交审核
+        if(auditEnabled
+                && exist.getStatus() != null && exist.getStatus() == PostConstant.STATUS_PUBLISHED
+                && exist.getAuditStatus() != null && exist.getAuditStatus() == PostConstant.AUDIT_STATUS_PASSED) {
+            throw new BusinessException(ErrorCode.PARAM_ERROR, "该帖子已发布，无需重复提交审核");
+        }
+    }
+
+    /**
+     * 判断帖子是否满足前台可见条件
+     * is_delete=0（逻辑删除由框架自动拼接） AND status=1 AND audit_status=2 AND visibility=0 AND published_at<=NOW()
+     * @param post 帖子
+     * @return 是否对读者可见
+     */
+    private boolean isVisibleToReader(Post post) {
+        if(post.getStatus() == null || post.getStatus() != PostConstant.STATUS_PUBLISHED) {
+            return false;
+        }
+        if(post.getAuditStatus() == null || post.getAuditStatus() != PostConstant.AUDIT_STATUS_PASSED) {
+            return false;
+        }
+        if(post.getVisibility() == null || post.getVisibility() != PostConstant.VISIBILITY_PUBLIC) {
+            return false;
+        }
+        Date publishedAt = post.getPublishedAt();
+        return publishedAt != null && !publishedAt.after(new Date());
     }
 
     /**
@@ -305,7 +438,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
     }
 
     /**
-     * 实体转详情视图（带正文）
+     * 实体转详情视图（带正文和审核明细）
      * @param post 帖子
      * @return 详情视图
      */
@@ -330,7 +463,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         }
         validateTitle(request.getTitle());
         validateCommonFields(request.getSummary(), request.getCoverImage(),
-                request.getAllowComment(), request.getVisibility(), request.getStatus());
+                request.getAllowComment(), request.getVisibility());
     }
 
     /**
@@ -345,7 +478,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         }
         validateTitle(request.getTitle());
         validateCommonFields(request.getSummary(), request.getCoverImage(),
-                request.getAllowComment(), request.getVisibility(), request.getStatus());
+                request.getAllowComment(), request.getVisibility());
     }
 
     /**
@@ -363,7 +496,30 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         }
         validateTitle(request.getTitle());
         validateCommonFields(request.getSummary(), request.getCoverImage(),
-                request.getAllowComment(), request.getVisibility(), request.getStatus());
+                request.getAllowComment(), request.getVisibility());
+    }
+
+    /**
+     * 校验审核参数
+     */
+    private void validateAuditRequest(PostAuditRequest request) {
+        if(request == null) {
+            throw new BusinessException(ErrorCode.PARAM_ERROR, "请求参数不能为空");
+        }
+        if(request.getId() == null || request.getId() < 1) {
+            throw new BusinessException(ErrorCode.PARAM_ERROR, "传入id不合法");
+        }
+        if(request.getApproved() == null) {
+            throw new BusinessException(ErrorCode.PARAM_ERROR, "审核结果不能为空");
+        }
+        //拒绝必须说明原因，方便作者修改后重新提交
+        if(Boolean.FALSE.equals(request.getApproved()) && StringUtils.hasText(request.getRemark()) == false) {
+            throw new BusinessException(ErrorCode.PARAM_ERROR, "审核拒绝时必须填写审核意见");
+        }
+        if(request.getRemark() != null && request.getRemark().length() > PostConstant.AUDIT_REMARK_MAX_LENGTH) {
+            throw new BusinessException(ErrorCode.PARAM_ERROR,
+                    "审核意见长度不能超过" + PostConstant.AUDIT_REMARK_MAX_LENGTH);
+        }
     }
 
     /**
@@ -379,40 +535,74 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         if(request.getPageSize() < 1 || request.getPageSize() > 100) {
             throw new BusinessException(ErrorCode.PARAM_ERROR, "每页数量必须在1到100之间");
         }
-        validateCommonFields(null, null, request.getAllowComment(), request.getVisibility(), request.getStatus());
+        validateCommonFields(null, null, request.getAllowComment(), request.getVisibility());
+        //内容状态：0草稿 1已发布 2已下线
+        if(isValidStatus(request.getStatus()) == false) {
+            throw new BusinessException(ErrorCode.PARAM_ERROR, "内容状态值不合法");
+        }
+        //审核状态：0未提交 1待审核 2审核通过 3审核拒绝
+        if(isValidAuditStatus(request.getAuditStatus()) == false) {
+            throw new BusinessException(ErrorCode.PARAM_ERROR, "审核状态值不合法");
+        }
     }
 
     /**
      * 校验标题长度
      */
     private void validateTitle(String title) {
-        if(title != null && title.trim().length() > 200) {
-            throw new BusinessException(ErrorCode.PARAM_ERROR, "标题长度不能超过200");
+        if(title != null && title.trim().length() > PostConstant.TITLE_MAX_LENGTH) {
+            throw new BusinessException(ErrorCode.PARAM_ERROR,
+                    "标题长度不能超过" + PostConstant.TITLE_MAX_LENGTH);
         }
     }
 
     /**
-     * 校验帖子公共字段（摘要、封面、评论开关、可见性、状态）
+     * 校验帖子公共字段（摘要、封面、评论开关、可见性）
      */
     private void validateCommonFields(String summary, String coverImage,
-                                      Integer allowComment, Integer visibility, Integer status) {
-        if(summary != null && summary.length() > 500) {
-            throw new BusinessException(ErrorCode.PARAM_ERROR, "摘要长度不能超过500");
+                                      Integer allowComment, Integer visibility) {
+        if(summary != null && summary.length() > PostConstant.SUMMARY_MAX_LENGTH) {
+            throw new BusinessException(ErrorCode.PARAM_ERROR,
+                    "摘要长度不能超过" + PostConstant.SUMMARY_MAX_LENGTH);
         }
-        if(coverImage != null && coverImage.length() > 512) {
-            throw new BusinessException(ErrorCode.PARAM_ERROR, "封面图URL长度不能超过512");
+        if(coverImage != null && coverImage.length() > PostConstant.COVER_IMAGE_MAX_LENGTH) {
+            throw new BusinessException(ErrorCode.PARAM_ERROR,
+                    "封面图URL长度不能超过" + PostConstant.COVER_IMAGE_MAX_LENGTH);
         }
-        //评论开关：0允许 1不允许
-        if(allowComment != null && allowComment != 0 && allowComment != 1) {
+        //评论开关：允许/不允许
+        if(allowComment != null && allowComment != PostConstant.ALLOW_COMMENT_YES
+                && allowComment != PostConstant.ALLOW_COMMENT_NO) {
             throw new BusinessException(ErrorCode.PARAM_ERROR, "是否允许评论的值不合法");
         }
-        //可见性：0公开 1私密
-        if(visibility != null && visibility != 0 && visibility != 1) {
+        //可见性：公开/私密
+        if(visibility != null && visibility != PostConstant.VISIBILITY_PUBLIC
+                && visibility != PostConstant.VISIBILITY_PRIVATE) {
             throw new BusinessException(ErrorCode.PARAM_ERROR, "可见性的值不合法");
         }
-        //状态：0草稿 1已发布 2下线 3审核中
-        if(status != null && (status < STATUS_DRAFT || status > STATUS_AUDITING)) {
-            throw new BusinessException(ErrorCode.PARAM_ERROR, "状态值不合法");
+    }
+
+    /**
+     * 内容状态是否合法（不传视为合法）
+     */
+    private boolean isValidStatus(Integer status) {
+        if(status == null) {
+            return true;
         }
+        return status == PostConstant.STATUS_DRAFT
+                || status == PostConstant.STATUS_PUBLISHED
+                || status == PostConstant.STATUS_OFFLINE;
+    }
+
+    /**
+     * 审核状态是否合法（不传视为合法）
+     */
+    private boolean isValidAuditStatus(Integer auditStatus) {
+        if(auditStatus == null) {
+            return true;
+        }
+        return auditStatus == PostConstant.AUDIT_STATUS_NOT_SUBMITTED
+                || auditStatus == PostConstant.AUDIT_STATUS_PENDING
+                || auditStatus == PostConstant.AUDIT_STATUS_PASSED
+                || auditStatus == PostConstant.AUDIT_STATUS_REJECTED;
     }
 }

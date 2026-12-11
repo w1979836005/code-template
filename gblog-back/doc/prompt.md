@@ -61,3 +61,35 @@ ui设计稿文件夹： E:\gblog\ui-design
 1. 不要乱改动002
 2. 改动其他的都要改成002的风格
 
+# post状态
+
+【项目背景】
+博客系统，后端数据库 MySQL 8.0，字符集 utf8mb4。post 表原先只有一个 status 字段，
+现拆成 status（内容状态）+ audit_status（审核状态）两个字段。项目仍在开发阶段，无存量数据，
+不需要做数据迁移和兼容旧数据。
+
+【字段语义】
+- status：0 草稿 / 1 已发布 / 2 已下线
+- audit_status：0 未提交 / 1 待审核 / 2 审核通过 / 3 审核拒绝
+- 新增字段：audit_remark（审核意见/拒绝原因）、audit_user_id（审核人ID）、audit_time（审核时间）
+- 默认值：status=0，audit_status=0
+
+【状态流转规则】
+- 保存草稿：      status=0, audit_status=0
+- 提交审核：      status=0, audit_status=1
+- 审核通过：      status=1, audit_status=2, published_at=NOW(), 记录 audit_user_id、audit_time
+- 审核拒绝：      status=0, audit_status=3, 记录 audit_remark、audit_user_id、audit_time
+- 下线：          status=2, audit_status 保持不变
+- 审核开关关闭时：提交即 status=1, audit_status=2, published_at=NOW()
+
+【前台可见条件】（所有面向读者的列表/详情查询都必须带上）
+is_delete=0 AND status=1 AND audit_status=2 AND visibility=0 AND published_at<=NOW()
+
+【通用约束】
+- 先阅读项目代码，确认技术栈、分层结构、ORM 用法，严格遵循现有代码风格和命名习惯。
+- 不要引入新的第三方依赖。
+- 所有状态值必须通过枚举/常量引用，禁止在代码里出现魔法数字。
+- 不要修改 user 表及其相关代码。
+- 每完成一项，列出改动文件清单和改动摘要。
+
+例如user相关的数字，0 1 2 标识gender我已经新建了constant/UserConstant放，post也一样，我新建好了PostConstant

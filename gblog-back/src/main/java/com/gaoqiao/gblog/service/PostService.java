@@ -5,6 +5,7 @@ import com.gaoqiao.gblog.common.DeleteRequest;
 import com.gaoqiao.gblog.common.PageResult;
 import com.gaoqiao.gblog.model.domain.Post;
 import com.gaoqiao.gblog.model.dto.post.PostAddRequest;
+import com.gaoqiao.gblog.model.dto.post.PostAuditRequest;
 import com.gaoqiao.gblog.model.dto.post.PostEditorRequest;
 import com.gaoqiao.gblog.model.dto.post.PostQueryRequest;
 import com.gaoqiao.gblog.model.dto.post.PostUpdateRequest;
@@ -19,7 +20,7 @@ import com.gaoqiao.gblog.model.vo.post.PostVO;
 public interface PostService extends IService<Post> {
 
     /**
-     * 新增帖子（登录用户都可以发布）
+     * 新增帖子（登录用户都可以发布，可保存草稿或提交审核）
      * @param postAddRequest 帖子新增请求体
      * @return 帖子详情视图
      */
@@ -45,6 +46,27 @@ public interface PostService extends IService<Post> {
      * @return 编辑后的帖子详情
      */
     PostDetailVO editorPost(Long userId, PostEditorRequest postEditorRequest);
+
+    /**
+     * 作者提交自己的帖子去审核（审核开关关闭时提交即发布）
+     * @param id 帖子id
+     * @return 提交后的帖子详情
+     */
+    PostDetailVO submitAudit(Long id);
+
+    /**
+     * 管理员审核帖子（通过即发布，拒绝则退回草稿并记录原因）
+     * @param postAuditRequest 审核请求体
+     * @return 审核后的帖子详情
+     */
+    PostDetailVO auditPost(PostAuditRequest postAuditRequest);
+
+    /**
+     * 管理员下线帖子（审核状态保持不变）
+     * @param id 帖子id
+     * @return 下线后的帖子详情
+     */
+    PostDetailVO offlinePost(Long id);
 
     /**
      * 分页查询帖子

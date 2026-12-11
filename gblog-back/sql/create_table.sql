@@ -40,6 +40,8 @@ CREATE TABLE IF NOT EXISTS `user`
 
 -- ------------------------------------------------------------
 -- 帖子表
+-- status 与 audit_status 互相独立：status 是内容状态，audit_status 是审核状态
+-- 前台可见条件：is_delete=0 AND status=1 AND audit_status=2 AND visibility=0 AND published_at<=NOW()
 -- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `post`
 (
@@ -47,7 +49,11 @@ CREATE TABLE IF NOT EXISTS `post`
     `user_id`       bigint       NOT NULL COMMENT '发布用户ID',
     `title`         varchar(200) NOT NULL COMMENT '标题',
     `content`       mediumtext   NOT NULL COMMENT '内容（Markdown内容，支持解析）',
-    `status`        tinyint      NOT NULL DEFAULT '0' COMMENT '状态：0草稿 1已发布 2下线 3审核中',
+    `status`        tinyint      NOT NULL DEFAULT '0' COMMENT '内容状态：0草稿 1已发布 2已下线',
+    `audit_status`  tinyint      NOT NULL DEFAULT '0' COMMENT '审核状态：0未提交 1待审核 2审核通过 3审核拒绝',
+    `audit_remark`  varchar(500)          DEFAULT NULL COMMENT '审核意见/拒绝原因',
+    `audit_user_id` bigint                DEFAULT NULL COMMENT '审核人ID',
+    `audit_time`    datetime              DEFAULT NULL COMMENT '审核时间',
     `summary`       varchar(500)          DEFAULT NULL COMMENT '摘要',
     `cover_image`   varchar(512)          DEFAULT NULL COMMENT '封面图URL',
     `published_at`  datetime              DEFAULT NULL COMMENT '发布时间',
@@ -60,7 +66,9 @@ CREATE TABLE IF NOT EXISTS `post`
     PRIMARY KEY (`id`),
     KEY `idx_user_id` (`user_id`),
     KEY `idx_status_published_at` (`status`, `published_at`),
-    KEY `idx_list` (`is_delete`, `status`, `visibility`, `published_at`)
+    KEY `idx_audit_status` (`audit_status`),
+    KEY `idx_audit_user_id` (`audit_user_id`),
+    KEY `idx_list` (`is_delete`, `status`, `audit_status`, `visibility`, `published_at`)
 ) ENGINE = InnoDB
   DEFAULT CHARSET = utf8mb4
   COLLATE = utf8mb4_0900_ai_ci COMMENT ='帖子表';

@@ -36,9 +36,29 @@ public class Post {
     private String content;
 
     /**
-     * 状态：0草稿 1已发布 2下线 3审核中
+     * 内容状态：0草稿 1已发布 2已下线
      */
     private Integer status;
+
+    /**
+     * 审核状态：0未提交 1待审核 2审核通过 3审核拒绝
+     */
+    private Integer auditStatus;
+
+    /**
+     * 审核意见/拒绝原因
+     */
+    private String auditRemark;
+
+    /**
+     * 审核人ID
+     */
+    private Long auditUserId;
+
+    /**
+     * 审核时间
+     */
+    private Date auditTime;
 
     /**
      * 摘要
