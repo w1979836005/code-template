@@ -1837,7 +1837,6 @@ body.night .msg-reply { background: rgba(0, 174, 236, 0.12); }
 .post-wrap {
   width: var(--shell);
   margin: 0 auto;
-  max-width: 1120px;
   padding: 26px 0 60px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 282px;
@@ -1876,6 +1875,15 @@ body.night .msg-reply { background: rgba(0, 174, 236, 0.12); }
   backdrop-filter: blur(18px) saturate(130%);
 }
 body.night .post-article { border-color: rgba(255, 255, 255, 0.12); }
+
+/* 卡片与页面左右对齐，正文限宽居中，保持好读的行长 */
+.post-article > .article-head,
+.post-article > .article-body,
+.post-article > .article-foot {
+  max-width: 46em;
+  margin-left: auto;
+  margin-right: auto;
+}
 
 /* ---------------- 题头 ---------------- */
 .article-title {
@@ -2353,7 +2361,7 @@ body.focus-mode .read-bar { height: 2px; }
 
 /* ---------------- 响应式 ---------------- */
 @media (max-width: 1080px) {
-  .post-wrap { grid-template-columns: minmax(0, 1fr); max-width: 860px; }
+  .post-wrap { grid-template-columns: minmax(0, 1fr); }
   .post-side { position: static; flex-direction: row; align-items: flex-start; gap: 18px; }
   .post-side > .panel { flex: 1; min-width: 0; }
   .toc-nav { max-height: none; }
@@ -2374,4 +2382,42 @@ body.focus-mode .read-bar { height: 2px; }
   .article-cta { flex-direction: column; align-items: stretch; }
   .article-cta .btn-mail { justify-content: center; }
   body.focus-mode .post-wrap { padding-top: 30px; }
+}
+
+/* ---------------- 文章页顶栏：滚动时收起导航、显示文章标题 ---------------- */
+.post-page .head-inner { position: relative; }
+
+.post-page .head-title {
+  position: absolute;
+  left: var(--head-title-left, 168px);
+  top: 50%;
+  max-width: 46%;
+  margin: 0;
+  transform: translateY(-38%);
+  opacity: 0;
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  transition: opacity 0.32s ease, transform 0.32s var(--ease);
+}
+body.post-page.reading .head-title {
+  opacity: 1;
+  transform: translateY(-50%);
+}
+body.post-page.reading .menu {
+  opacity: 0;
+  transform: translateY(-8px);
+  pointer-events: none;
+}
+
+@media (max-width: 760px) {
+  .post-page .head-title { max-width: 26%; font-size: 13px; }
+  /* 手机屏太窄：阅读态收起搜索框，给标题腾出位置 */
+  body.post-page.reading .tools .search-mini { display: none; }
 }

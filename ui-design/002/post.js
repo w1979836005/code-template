@@ -8,10 +8,42 @@
   const body = document.getElementById("articleBody");
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* ---------- 1. 顶栏滚动状态 ---------- */
+  /* ---------- 1. 顶栏滚动状态 + 阅读态（收起导航、显示文章标题） ---------- */
+  const headTitle = document.getElementById("headTitle");
+  const articleTitle = document.querySelector(".article-title");
+  const articleHead = document.querySelector(".article-head");
+
+  if (headTitle && articleTitle) headTitle.textContent = articleTitle.textContent.trim();
+
+  /* 标题不贴 logo、也不居中：取 logo 与右侧工具栏之间偏左的位置 */
+  const headInner = document.querySelector(".site-head .head-inner");
+  const headLogo = document.querySelector(".site-head .logo");
+  const headTools = document.querySelector(".site-head .tools");
+
+  const placeHeadTitle = () => {
+    if (!headTitle || !headInner || !headLogo) return;
+    const box = headInner.getBoundingClientRect();
+    const logoRight = headLogo.getBoundingClientRect().right - box.left;
+    const toolsLeft = headTools ? headTools.getBoundingClientRect().left - box.left : box.width;
+    const offset = Math.max(30, (toolsLeft - logoRight) * 0.34);
+    headTitle.style.setProperty("--head-title-left", Math.round(logoRight + offset) + "px");
+  };
+
+  placeHeadTitle();
+  window.addEventListener("resize", placeHeadTitle);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeHeadTitle);
+
+  /* 题头读完之后才算进入阅读态 */
+  const readingStart = () => {
+    if (!articleHead) return 220;
+    return articleHead.getBoundingClientRect().bottom + window.scrollY - 60;
+  };
+
   let ticking = false;
   const onScrollTop = () => {
-    document.body.classList.toggle("scrolled", window.scrollY > 24);
+    const y = window.scrollY;
+    document.body.classList.toggle("scrolled", y > 24);
+    document.body.classList.toggle("reading", y > readingStart());
     ticking = false;
   };
   window.addEventListener(
