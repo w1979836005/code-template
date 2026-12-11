@@ -433,6 +433,160 @@ rsync -av --delete ./dist/ user@host:/var/www/blog</code></pre>
       </footer>
     </article>
 
+
+    <!-- ============ 评论区 ============ -->
+    <section class="comments" id="comments">
+
+      <div class="cmt-head">
+        <h2>评论 <em id="cmtCount">10</em></h2>
+        <span class="arc-line" aria-hidden="true"></span>
+        <div class="cmt-sort" role="group" aria-label="评论排序">
+          <button class="sort-btn on" type="button" data-sort="new">最新</button>
+          <button class="sort-btn" type="button" data-sort="hot">最热</button>
+        </div>
+      </div>
+
+      <div class="panel cmt-panel">
+
+        <form class="cmt-form" id="cmtForm" novalidate>
+        <label class="cmt-field">
+          <span>说点什么 <em id="cmtLen">0 / 500</em></span>
+          <textarea id="cmtText" rows="3" maxlength="500" placeholder="有想法就写下来，Ctrl / ⌘ + Enter 可以直接发布。"></textarea>
+        </label>
+        <div class="cmt-bar">
+          <span class="cmt-tip" id="cmtTip">本地演示：评论只存在这台设备上，不会上传。</span>
+          <button class="btn-mail" type="submit">发表评论</button>
+        </div>
+      </form>
+
+      <ul class="cmt-list" id="cmtList">
+
+        <li class="cmt-item" data-time="1781" data-likes="15">
+          <span class="cmt-ava" aria-hidden="true">半</span>
+          <div class="cmt-body">
+            <p class="cmt-meta"><b>半山</b><span class="cmt-time">2 天前</span></p>
+            <p class="cmt-text">34em 这个行宽我抄走了。之前在 60 多个字一行，读完眼睛疼。</p>
+            <div class="cmt-actions">
+              <button class="cmt-like" type="button" aria-label="点赞"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9.2A4 4 0 0 1 12 8a4 4 0 0 1 7 2.8C19 15.6 12 20 12 20z"/></svg><em>15</em></button>
+              <button class="cmt-reply" type="button">回复</button>
+            </div>
+          </div>
+        </li>
+
+        <li class="cmt-item" data-time="1780" data-likes="11">
+          <span class="cmt-ava" aria-hidden="true">纸</span>
+          <div class="cmt-body">
+            <p class="cmt-meta"><b>纸飞机</b><span class="cmt-time">3 天前</span></p>
+            <p class="cmt-text">「不做无限滚动」这句认同。分页至少让人知道还剩多少。</p>
+            <div class="cmt-actions">
+              <button class="cmt-like" type="button" aria-label="点赞"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9.2A4 4 0 0 1 12 8a4 4 0 0 1 7 2.8C19 15.6 12 20 12 20z"/></svg><em>11</em></button>
+              <button class="cmt-reply" type="button">回复</button>
+            </div>
+            <ul class="cmt-children">
+              <li class="cmt-item is-child">
+                <span class="cmt-ava is-author" aria-hidden="true">榆</span>
+                <div class="cmt-body">
+                  <p class="cmt-meta"><b>阿榆</b><span class="cmt-badge">作者</span><span class="cmt-time">3 天前</span></p>
+                  <p class="cmt-text">对，翻页的时候心里有个数，读起来也从容。</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </li>
+
+        <li class="cmt-item" data-time="1778" data-likes="8">
+          <span class="cmt-ava" aria-hidden="true">木</span>
+          <div class="cmt-body">
+            <p class="cmt-meta"><b>木鱼</b><span class="cmt-time">4 天前</span></p>
+            <p class="cmt-text">三个方案那张表太真实了。我上一个站就是被构建时间拖垮的。</p>
+            <div class="cmt-actions">
+              <button class="cmt-like" type="button" aria-label="点赞"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9.2A4 4 0 0 1 12 8a4 4 0 0 1 7 2.8C19 15.6 12 20 12 20z"/></svg><em>8</em></button>
+              <button class="cmt-reply" type="button">回复</button>
+            </div>
+          </div>
+        </li>
+
+        <li class="cmt-item" data-time="1775" data-likes="6">
+          <span class="cmt-ava" aria-hidden="true">露</span>
+          <div class="cmt-body">
+            <p class="cmt-meta"><b>白露为霜</b><span class="cmt-time">6 天前</span></p>
+            <p class="cmt-text">想问下代码高亮那部分是怎么做的？想给站里也加一个，又不想引依赖。</p>
+            <div class="cmt-actions">
+              <button class="cmt-like" type="button" aria-label="点赞"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9.2A4 4 0 0 1 12 8a4 4 0 0 1 7 2.8C19 15.6 12 20 12 20z"/></svg><em>6</em></button>
+              <button class="cmt-reply" type="button">回复</button>
+            </div>
+            <ul class="cmt-children">
+              <li class="cmt-item is-child">
+                <span class="cmt-ava is-author" aria-hidden="true">榆</span>
+                <div class="cmt-body">
+                  <p class="cmt-meta"><b>阿榆</b><span class="cmt-badge">作者</span><span class="cmt-time">6 天前</span></p>
+                  <p class="cmt-text">就是这篇页面本身的做法：一个几十行的分词函数，按注释、字符串、关键字切一遍，包上 span 上色。过两天单独写一篇。</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </li>
+
+        <li class="cmt-item" data-time="1770" data-likes="3">
+          <span class="cmt-ava" aria-hidden="true">云</span>
+          <div class="cmt-body">
+            <p class="cmt-meta"><b>云边</b><span class="cmt-time">一周前</span></p>
+            <p class="cmt-text">rsync --delete 那一行我先复制了，回去试试。</p>
+            <div class="cmt-actions">
+              <button class="cmt-like" type="button" aria-label="点赞"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9.2A4 4 0 0 1 12 8a4 4 0 0 1 7 2.8C19 15.6 12 20 12 20z"/></svg><em>3</em></button>
+              <button class="cmt-reply" type="button">回复</button>
+            </div>
+          </div>
+        </li>
+
+        <li class="cmt-item" data-time="1765" data-likes="1">
+          <span class="cmt-ava" aria-hidden="true">城</span>
+          <div class="cmt-body">
+            <p class="cmt-meta"><b>城南旧事</b><span class="cmt-time">一周前</span></p>
+            <p class="cmt-text">收藏了，等下班慢慢看。</p>
+            <div class="cmt-actions">
+              <button class="cmt-like" type="button" aria-label="点赞"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9.2A4 4 0 0 1 12 8a4 4 0 0 1 7 2.8C19 15.6 12 20 12 20z"/></svg><em>1</em></button>
+              <button class="cmt-reply" type="button">回复</button>
+            </div>
+          </div>
+        </li>
+
+        <li class="cmt-item" data-time="1760" data-likes="2">
+          <span class="cmt-ava" aria-hidden="true">星</span>
+          <div class="cmt-body">
+            <p class="cmt-meta"><b>星屑札记</b><span class="cmt-time">一周前</span></p>
+            <p class="cmt-text">看完去把自己的 CSS 变量整理了一遍，清爽多了。</p>
+            <div class="cmt-actions">
+              <button class="cmt-like" type="button" aria-label="点赞"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9.2A4 4 0 0 1 12 8a4 4 0 0 1 7 2.8C19 15.6 12 20 12 20z"/></svg><em>2</em></button>
+              <button class="cmt-reply" type="button">回复</button>
+            </div>
+          </div>
+        </li>
+
+        <li class="cmt-item" data-time="1755" data-likes="5">
+          <span class="cmt-ava" aria-hidden="true">晚</span>
+          <div class="cmt-body">
+            <p class="cmt-meta"><b>晚风</b><span class="cmt-time">两周前</span></p>
+            <p class="cmt-text">图里那个玻璃三层效果，跟首页的卡片很配。</p>
+            <div class="cmt-actions">
+              <button class="cmt-like" type="button" aria-label="点赞"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9.2A4 4 0 0 1 12 8a4 4 0 0 1 7 2.8C19 15.6 12 20 12 20z"/></svg><em>5</em></button>
+              <button class="cmt-reply" type="button">回复</button>
+            </div>
+          </div>
+        </li>
+
+      </ul>
+
+      <p class="no-result cmt-empty" id="cmtEmpty" hidden>还没有评论，来说第一句。</p>
+
+      <div class="cmt-foot">
+        <button class="cmt-more" id="cmtMore" type="button">加载更多评论</button>
+        <span class="cmt-end" id="cmtEnd" hidden>已经到底了</span>
+      </div>
+
+      </div>
+    </section>
+
     <!-- ============ 侧栏：目录 + 进度 ============ -->
     <aside class="post-side">
       <div class="panel toc-panel">
@@ -508,5 +662,6 @@ rsync -av --delete ./dist/ user@host:/var/www/blog</code></pre>
 </div>
 
 <script src="post.js"></script>
+<script src="comments.js"></script>
 </body>
 </html>
