@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>
+try {
+  var t = localStorage.getItem("gblog-theme");
+  if (t !== "light" && t !== "dark") {
+    t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  document.documentElement.setAttribute("data-theme", t);
+} catch (e) {}
+</script>
+<title>把交互做减法：一套让阅读沉下来的排版系统 · gblog</title>
+<meta name="description" content="删掉三分之一的分割线、两套阴影和所有毛玻璃之后，页面反而更好读了。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.2l1.9 5.4 5.4 1.9-5.4 1.9L12 17.8l-1.9-5.4L4.7 10.5l5.4-1.9z"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4.5 12h14"/><path d="M13 6.5l5.5 5.5L13 17.5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.6"/><path d="M20.2 20.2l-4.4-4.4"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12.5 20H21"/><path d="M16.6 3.6a2.1 2.1 0 0 1 3 3L7.4 18.8 3 20l1.2-4.4z"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 15.8V10a6 6 0 1 0-12 0v5.8L4.2 19h15.6z"/><path d="M9.6 21.6a2.6 2.6 0 0 0 4.8 0"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6.2 3.6h11.6v16.8L12 16.4l-5.8 4z"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.6 10.4 12 3.6l8.4 6.8V20a.9.9 0 0 1-.9.9h-4.6v-6.4H9.1v6.4H4.5a.9.9 0 0 1-.9-.9z"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.4" y="3.4" width="7.2" height="7.2" rx="1.6"/><rect x="13.4" y="3.4" width="7.2" height="7.2" rx="1.6"/><rect x="13.4" y="13.4" width="7.2" height="7.2" rx="1.6"/><rect x="3.4" y="13.4" width="7.2" height="7.2" rx="1.6"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.4 12.6V4.2a.8.8 0 0 1 .8-.8h8.4l8 8-8.6 8.6z"/><circle cx="7.8" cy="7.8" r="1.15"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.4 2"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.6"/><path d="M12 7.7v.1"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.4 12S6 5.8 12 5.8 21.6 12 21.6 12 18 18.2 12 18.2 2.4 12 2.4 12z"/><circle cx="12" cy="12" r="2.7"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.2 7a4.7 4.7 0 0 0-6.7 0L12 8.5 10.5 7a4.7 4.7 0 1 0-6.7 6.6L12 21l8.2-7.4A4.7 4.7 0 0 0 20.2 7z"/></symbol>
+    <symbol id="i-msg" viewBox="0 0 24 24"><path d="M20.6 11.8a8 8 0 0 1-11.5 7.2L4.2 20.4l1.4-4.6A8 8 0 1 1 20.6 11.8z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.4v13.2"/><path d="M5.4 12h13.2"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.7-6"/><path d="M20 3.6v5.2h-5.2"/></symbol>
+    <symbol id="i-verified" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M8 12.2l2.8 2.8L16.2 9.6"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.4 14.4A8.4 8.4 0 0 1 9.6 3.6a8.6 8.6 0 1 0 10.8 10.8z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.1"/><path d="M12 19.3v2.1"/><path d="M2.6 12h2.1"/><path d="M19.3 12h2.1"/><path d="M5.4 5.4l1.5 1.5"/><path d="M17.1 17.1l1.5 1.5"/><path d="M18.6 5.4l-1.5 1.5"/><path d="M6.9 17.1l-1.5 1.5"/></symbol>
+  </defs>
+</svg>
+
+<!-- ============ 主导航 ============ -->
+<header class="head">
+  <div class="wrap head__in">
+    <a class="logo" href="index.html">
+      <svg class="logo__mark" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 1.6l2.5 7.9 7.9 2.5-7.9 2.5L12 22.4l-2.5-7.9L1.6 12l7.9-2.5z" fill="#18181a"/>
+        <circle cx="12" cy="12" r="2.6" fill="#fff" opacity=".9"/>
+      </svg>
+      <span class="logo__name">gblog</span>
+    </a>
+
+    <nav class="nav" aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="archive.html" aria-current="page">归档</a>
+      <a href="categories.html">分类</a>
+      <a href="tags.html">标签</a>
+      <a href="shuoshuo.html">说说</a>
+      <a href="guestbook.html">留言</a>
+      <a href="links.html">友链</a>
+    </nav>
+
+    <form class="search search--mini" action="search.html" role="search">
+      <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
+      <input type="search" name="q" placeholder="搜索…" aria-label="搜索文章">
+    </form>
+
+    <div class="head__actions">
+      <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="切换到夜间模式" title="切换到夜间模式">
+        <svg class="i" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+      <a class="btn btn--ghost btn--sm head__login" href="login.html">登录</a>
+    </div>
+  </div>
+  <div class="head__progress" id="progress"></div>
+</header>
+<!-- ============ 主体 ============ -->
+<main class="wrap layout--post">
+
+  <div>
+    <article class="card">
+      <div class="article">
+
+        <h1 class="article__title">把交互做减法：一套让阅读沉下来的排版系统</h1>
+
+        <div class="article__meta">
+          <span class="avatar">林</span>
+          <b>林间</b>
+          <span class="dot">·</span>
+          <span>2026 年 3 月 12 日</span>
+          <span class="dot">·</span>
+          <span>12 分钟</span>
+          <span class="dot">·</span>
+          <span><svg class="i" style="width:13px;height:13px;vertical-align:-2px" aria-hidden="true"><use href="#i-eye"/></svg> 3.2k</span>
+          <div class="article__actions">
+            <button class="btn btn--ghost btn--sm" type="button" aria-pressed="false">
+              <svg class="i" style="width:13px;height:13px" aria-hidden="true"><use href="#i-bookmark"/></svg>
+              收藏
+            </button>
+            <button class="btn btn--ghost btn--sm" type="button">
+              <svg class="i" style="width:13px;height:13px" aria-hidden="true"><use href="#i-arrow"/></svg>
+              分享
+            </button>
+          </div>
+        </div>
+
+        <div class="article__cover cover cv-a" role="img" aria-label="文章配图"></div>
+
+        <script type="text/markdown" data-target=".prose">
+这个站改到第四版的时候，我们做了一件很反直觉的事：不加任何东西，只做删除。删掉三分之一的分割线，删掉两套阴影，删掉所有毛玻璃，删掉右侧那个从来没被人点过的浮动工具条。然后数据变好了。
+
+这篇不复述那些结论，只写过程——四版方案各自长什么样，为什么前三版都失败了，以及最后留下来的九条度量规则。
+
+## 一、先数清楚要传递的信息
+
+第一版的问题不是丑，是吵。一个列表页上同时存在六种视觉权重：分类色块、标题、摘要、作者、时间、阅读量，每一种都用了不同的字号、颜色和字重去强调自己。用户的眼睛没有落点。
+
+我们把一屏之内所有「想要被看见」的元素列出来，一共 27 个。然后做一个很粗暴的练习：**给每个元素指定一个 1–5 的优先级，规定 5 分的元素不能超过 3 个。**
+
+> 一屏之内，你只允许有三次大声说话的机会。剩下的全部用正常音量。
+
+这一条筛掉了 19 个元素。它们没有消失，只是从「强调」降级成了「可读」——字号降一档，颜色降到次级灰，或者干脆并进同一行。
+
+## 二、九条度量规则
+
+剩下的部分，我们用九条规则约束住。它们都不复杂，但每一条都来自一次具体的争吵。
+
+### 1–3：字号的三个台阶
+
+整个站只有三个字号台阶：`14`、`17`、`26`。正文 14，标题 17，特稿大标题 26。没有 15，没有 16，没有「稍微大一点点」。
+
+- **14px** — 正文、摘要、所有元信息
+- **17px** — 列表标题、卡片标题
+- **26px** — 仅用于每页最多一个的特稿标题
+
+限制台阶的副作用是好的：当你只有三个选项，就不会再为「这个标题要不要 18px」开会。所有需要拉开层次的地方，改用**字重和颜色**解决。
+
+### 4–6：行长与行高
+
+中文正文的行长我们定在 34–38 个汉字之间。低于 32 会频繁换行、打断词组；高于 42 眼睛回行时会丢行。行高 1.86，段间距是行高的 1.12 倍。
+
+```css
+.prose {
+  font-size: 15px;
+  line-height: 1.86;
+  max-width: 38em;
+}
+
+.prose > * + * {
+  margin-top: 1.12em;
+}
+```
+
+注意这里没有用 `margin-bottom`。用相邻兄弟选择器只给「非首个子元素」加上边距，可以避免容器底部多出一段空白——这个细节在卡片里尤其明显。
+
+变量那边也是同一个思路，能收进一条就不要再拆：
+
+```css
+:root {
+  --gap: 24px;
+  --radius: 14px;
+  --line: #ececef;
+}
+
+.card {
+  padding: var(--gap);
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+}
+```
+
+### 7–9：分隔线的数量
+
+最后一组规则是关于线的。一屏之内最多两种线：实线用于「不同的区块」，虚线用于「同类的条目」。而且线的颜色必须比卡片边框更浅。
+
+<figure>
+  <div class="cover cv-e"></div>
+  <figcaption>第四版首页：正文区域只有卡片边框和条目分隔两种线</figcaption>
+</figure>
+
+## 三、删掉之后发生了什么
+
+改版上线四周，我们对比了前后各 30 天的数据。
+
+| 指标 | 改版前 | 改版后 | 变化 |
+| --- | --- | --- | --- |
+| 平均停留时长 | 1 分 46 秒 | 2 分 11 秒 | +23.6% |
+| 文章完读率 | 41.2% | 52.8% | +11.6pt |
+| 滚动深度中位数 | 68% | 81% | +13pt |
+| 首屏渲染时间 | 1.4s | 0.6s | −0.8s |
+
+最后一行值得单独说。删掉毛玻璃和那两层嵌套的阴影之后，首屏渲染从 1.4 秒掉到 0.6 秒——这是纯视觉改版带来的性能收益，比我们之前做的三轮性能优化加起来还多。
+
+统计口径写在一个很小的脚本里，跑完直接贴进文章：
+
+```js
+const days = 30;
+const before = { stay: 106, finish: 0.412, depth: 0.68 };
+const after = { stay: 131, finish: 0.528, depth: 0.81 };
+
+function delta(a, b) {
+  return ((b - a) / a) * 100;
+}
+
+Object.keys(before).forEach((k) => {
+  // 正数就是变好了
+  console.log(k, delta(before[k], after[k]).toFixed(1) + "%");
+});
+```
+
+## 四、最后留下的东西
+
+如果只能带走三句话：
+
+1. 一屏之内只允许三次大声说话；
+2. 字号只留三个台阶，其余靠字重和颜色；
+3. 线只留两种，而且要比卡片边框更浅。
+
+结构上也就三块，多一层都是负担：
+
+```html
+<article class="card">
+  <header class="card__head">最新文章</header>
+  <div class="list">
+    <article class="item">
+      <h3 class="item__title">用 8 个变量撑起一套界面</h3>
+      <p class="item__meta">设计系统 · 8 分钟</p>
+    </article>
+  </div>
+</article>
+```
+
+最后是发布。改完之后我给自己加了一条纪律——每次改样式都先跑一次全站校验，不为别的，就为了不让下一次改版推翻这次：
+
+```bash
+# 检查断链、标签配平、灰阶是否被污染
+node check.js && node links.js && node gray.js
+```
+
+剩下的都是执行。执行本身不浪漫，但它决定了这一版能不能撑过下一次改版——到目前为止，它撑过了七个月，而且我们还没想改它。
+        </script>
+
+        <div class="prose"></div>
+
+        <div class="article__tags">
+          <span class="k">标签</span>
+          <a class="chip" href="tag.html">排版</a>
+          <a class="chip" href="tag.html">设计系统</a>
+          <a class="chip" href="tag.html">CSS</a>
+          <a class="chip" href="tag.html">可读性</a>
+        </div>
+      </div>
+
+      <div class="authorbox">
+        <span class="avatar">林</span>
+        <div style="flex:1;min-width:0">
+          <div class="authorbox__name">
+            林间
+            <svg class="v" aria-label="已认证"><use href="#i-verified"/></svg>
+          </div>
+          <p>独立开发者，写前端也写关于前端的字。相信好看的东西是省出来的，不是加出来的。</p>
+        </div>
+        <a class="btn btn--ghost btn--sm" href="login.html">关注</a>
+      </div>
+
+      <nav class="prevnext" aria-label="上一篇 / 下一篇">
+        <a href="post.html">
+          <span class="k">上一篇</span>
+          <span class="t">为什么我把目录从侧边栏挪进了正文</span>
+        </a>
+        <a class="next" href="post.html">
+          <span class="k">下一篇</span>
+          <span class="t">中文长文的行高、字距与最佳行长</span>
+        </a>
+      </nav>
+
+      <section class="comments">
+        <div class="comments__head">
+          <h2>评论</h2>
+          <span>4 条</span>
+        </div>
+        <form class="cmt-form" novalidate>
+          <textarea placeholder="说点什么…（演示页面，不会真的提交）" aria-label="写下你的评论"></textarea>
+          <button class="btn btn--dark" type="submit">发表</button>
+        </form>
+
+        <article class="cmt">
+          <span class="avatar" style="background:linear-gradient(135deg,#4b4b55,#26262b)">周</span>
+          <div class="cmt__body">
+            <div class="cmt__top">
+              <span class="cmt__name">周一舟</span>
+              <span class="cmt__time">3 月 12 日 21:40</span>
+            </div>
+            <p class="cmt__text">
+              「一屏之内只允许三次大声说话」这条我直接抄走了。我们组的后台页面就是每个人都想强调自己那块，最后整页都是红的。
+            </p>
+            <div class="cmt__acts">
+              <button type="button" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>12</button>
+              <button type="button"><svg class="i" aria-hidden="true"><use href="#i-msg"/></svg>回复</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="cmt cmt--reply">
+          <span class="avatar">林</span>
+          <div class="cmt__body">
+            <div class="cmt__top">
+              <span class="cmt__name">林间</span>
+              <span class="cmt__time">3 月 12 日 22:05</span>
+            </div>
+            <p class="cmt__text">后台尤其需要这条。红黄绿三种状态色，一屏里出现五次以上就等于没有状态色。</p>
+            <div class="cmt__acts">
+              <button type="button" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>5</button>
+              <button type="button"><svg class="i" aria-hidden="true"><use href="#i-msg"/></svg>回复</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="cmt">
+          <span class="avatar" style="background:linear-gradient(135deg,#5a5a64,#2b2b31)">阿</span>
+          <div class="cmt__body">
+            <div class="cmt__top">
+              <span class="cmt__name">阿澈</span>
+              <span class="cmt__time">3 月 13 日 09:12</span>
+            </div>
+            <p class="cmt__text">
+              想请教一下表格那一段。手机上行长很短，横向表格基本没法看，你们是怎么处理的？
+            </p>
+            <div class="cmt__acts">
+              <button type="button" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>3</button>
+              <button type="button"><svg class="i" aria-hidden="true"><use href="#i-msg"/></svg>回复</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="cmt">
+          <span class="avatar" style="background:linear-gradient(135deg,#3f3f48,#1d1d21)">沈</span>
+          <div class="cmt__body">
+            <div class="cmt__top">
+              <span class="cmt__name">沈迟</span>
+              <span class="cmt__time">3 月 13 日 11:30</span>
+            </div>
+            <p class="cmt__text">
+              补充一个细节：我们最后是把表格在窄屏转成了「一条一行」的键值对，而不是横向滚动。横向滚动在移动端几乎没人会用。
+            </p>
+            <div class="cmt__acts">
+              <button type="button" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>8</button>
+              <button type="button"><svg class="i" aria-hidden="true"><use href="#i-msg"/></svg>回复</button>
+            </div>
+          </div>
+        </article>
+      </section>
+    </article>
+  </div>
+
+  <aside class="stickycol" aria-label="目录与作者">
+
+    <section class="card widget toc">
+      <div class="widget__head">
+        <h3>本文目录</h3>
+        <a href="#s4">到底部</a>
+      </div>
+      <ol>
+        <li><a href="#s1">一、先数清楚要传递的信息</a></li>
+        <li><a href="#s2">二、九条度量规则</a></li>
+        <li><a href="#s2-1">字号的三个台阶</a></li>
+        <li><a href="#s2-2">行长与行高</a></li>
+        <li><a href="#s2-3">分隔线的数量</a></li>
+        <li><a href="#s3">三、删掉之后发生了什么</a></li>
+        <li><a href="#s4">四、最后留下的东西</a></li>
+      </ol>
+    </section>
+
+    <section class="card widget author-card">
+      <div class="author-card__top">
+        <span class="avatar">林</span>
+        <div>
+          <div class="author-card__name">
+            林间
+            <svg class="v" aria-label="已认证"><use href="#i-verified"/></svg>
+          </div>
+          <div class="author-card__role">独立开发 · 排版与前端</div>
+        </div>
+      </div>
+      <p class="author-card__bio">写代码，也写关于代码的字。相信好看的东西是省出来的，不是加出来的。</p>
+      <div class="author-card__stats">
+        <div><b>128</b>文章</div>
+        <div><b>3.2k</b>关注</div>
+        <div><b>1.8k</b>订阅</div>
+      </div>
+      <a class="btn btn--brand" href="login.html" style="width:100%"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>关注作者</a>
+    </section>
+
+    <section class="card widget">
+      <div class="widget__head">
+        <h3>相关文章</h3>
+        <a href="posts.html">查看全部</a>
+      </div>
+      <ol class="rank">
+        <li>
+          <a href="post.html">
+            <span class="rank__no">01</span>
+            <span>
+              <span class="rank__t">写给三年后的自己：别再加动效了</span>
+              <span class="rank__s">9.5k 次阅读 · 随笔</span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a href="post.html">
+            <span class="rank__no">02</span>
+            <span>
+              <span class="rank__t">首页改版复盘：删掉 60% 的元素之后</span>
+              <span class="rank__s">6.8k 次阅读 · 复盘</span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a href="post.html">
+            <span class="rank__no">03</span>
+            <span>
+              <span class="rank__t">为什么我把目录从侧边栏挪进了正文</span>
+              <span class="rank__s">4.1k 次阅读 · 前端工程</span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a href="post.html">
+            <span class="rank__no">04</span>
+            <span>
+              <span class="rank__t">用 8 个 CSS 变量撑起一整套界面</span>
+              <span class="rank__s">3.2k 次阅读 · 设计系统</span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a href="post.html">
+            <span class="rank__no">05</span>
+            <span>
+              <span class="rank__t">静态博客的搜索，可以不用后端</span>
+              <span class="rank__s">1.9k 次阅读 · 前端工程</span>
+            </span>
+          </a>
+        </li>
+      </ol>
+    </section>
+
+  </aside>
+
+</main>
+
+<!-- ============ 页脚 ============ -->
+<footer class="foot" id="foot">
+  <div class="wrap">
+
+    <div class="foot-top">
+      <a class="logo" href="index.html">
+        <svg class="logo__mark" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 1.6l2.5 7.9 7.9 2.5-7.9 2.5L12 22.4l-2.5-7.9L1.6 12l7.9-2.5z" fill="#18181a"/>
+          <circle cx="12" cy="12" r="2.6" fill="#fff" opacity=".9"/>
+        </svg>
+        <span class="logo__name">gblog</span>
+      </a>
+      <p class="foot-slogan">慢一点写，慢一点读。这里记录设计系统、前端工程与阅读体验。</p>
+      <div class="foot-social">
+        <a href="#" aria-label="邮件" title="邮件"><svg class="i" aria-hidden="true"><path d="M3.2 7.4h17.6v9.6a2.4 2.4 0 0 1-2.4 2.4H5.6a2.4 2.4 0 0 1-2.4-2.4z"/><path d="M3.6 8.2 12 13.8l8.4-5.6"/></svg></a>
+        <a href="#" aria-label="GitHub" title="GitHub"><svg class="i" aria-hidden="true"><path d="M9 19c-4 1.3-4-2.2-5.5-2.8"/><path d="M15 21v-3.4c0-1 .1-1.4-.5-2 2.3-.3 4.5-1.2 4.5-5.2a4 4 0 0 0-1.1-2.8 3.7 3.7 0 0 0-.1-2.8s-1-.3-3.3 1.3a11 11 0 0 0-5.8 0C6.4 4.5 5.4 4.8 5.4 4.8a3.7 3.7 0 0 0-.1 2.8A4 4 0 0 0 4.2 10.4c0 4 2.2 4.9 4.5 5.2-.6.6-.6 1.2-.5 2V21"/></svg></a>
+        <a href="#" aria-label="RSS" title="RSS"><svg class="i" aria-hidden="true"><path d="M5 11a8 8 0 0 1 8 8"/><path d="M5 5a14 14 0 0 1 14 14"/></svg></a>
+        <a href="#" aria-label="X" title="X"><svg class="i" aria-hidden="true"><path d="M4 4l16 16"/><path d="M20 4L4 20"/></svg></a>
+        <a href="#" aria-label="订阅" title="订阅"><svg class="i" aria-hidden="true"><path d="M18 15.8V10a6 6 0 1 0-12 0v5.8L4.2 19h15.6z"/><path d="M9.6 21.6a2.6 2.6 0 0 0 4.8 0"/></svg></a>
+      </div>
+    </div>
+
+    <div class="foot-cols">
+      <div>
+        <h4>浏览</h4>
+        <a href="index.html">首页</a>
+        <a href="archive.html">归档</a>
+        <a href="posts.html">全部文章</a>
+        <a href="topics.html">专题</a>
+      </div>
+      <div>
+        <h4>分类</h4>
+        <a href="category.html">设计系统</a>
+        <a href="category.html">前端工程</a>
+        <a href="category.html">阅读体验</a>
+        <a href="categories.html">全部分类</a>
+      </div>
+      <div>
+        <h4>互动</h4>
+        <a href="shuoshuo.html">说说</a>
+        <a href="guestbook.html">留言</a>
+        <a href="links.html">友链</a>
+        <a href="login.html">登录</a>
+      </div>
+      <div>
+        <h4>站内</h4>
+        <a href="about.html">关于本站</a>
+        <a href="search.html">搜索</a>
+        <a href="tags.html">全部标签</a>
+        <a href="index.html">RSS 订阅</a>
+      </div>
+      <div>
+        <h4>友链</h4>
+        <a href="links.html">周一舟</a>
+        <a href="links.html">沈迟</a>
+        <a href="links.html">阿澈</a>
+        <a href="links.html">更多…</a>
+      </div>
+      <div>
+        <h4>标签</h4>
+        <a href="tag.html">CSS</a>
+        <a href="tag.html">排版</a>
+        <a href="tag.html">设计系统</a>
+        <a href="tags.html">全部标签</a>
+      </div>
+    </div>
+
+    <div class="foot-base">
+      <p>© 2026 <b>gblog</b> · 用一点耐心做的东西</p>
+      <p class="foot-meta">
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">京ICP备 2026000000 号-1</a>
+        <span class="dot">·</span>
+        <a href="https://beian.mps.gov.cn/" target="_blank" rel="noopener">京公网安备 11010502000000 号</a>
+      </p>
+    </div>
+
+  </div>
+</footer>
+
+<script src="md.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

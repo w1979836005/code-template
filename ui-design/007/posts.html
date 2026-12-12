@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>
+try {
+  var t = localStorage.getItem("gblog-theme");
+  if (t !== "light" && t !== "dark") {
+    t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  document.documentElement.setAttribute("data-theme", t);
+} catch (e) {}
+</script>
+<title>全部文章 · gblog</title>
+<meta name="description" content="gblog 的全部文章，共 128 篇。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.2l1.9 5.4 5.4 1.9-5.4 1.9L12 17.8l-1.9-5.4L4.7 10.5l5.4-1.9z"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4.5 12h14"/><path d="M13 6.5l5.5 5.5L13 17.5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.6"/><path d="M20.2 20.2l-4.4-4.4"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12.5 20H21"/><path d="M16.6 3.6a2.1 2.1 0 0 1 3 3L7.4 18.8 3 20l1.2-4.4z"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 15.8V10a6 6 0 1 0-12 0v5.8L4.2 19h15.6z"/><path d="M9.6 21.6a2.6 2.6 0 0 0 4.8 0"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6.2 3.6h11.6v16.8L12 16.4l-5.8 4z"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.6 10.4 12 3.6l8.4 6.8V20a.9.9 0 0 1-.9.9h-4.6v-6.4H9.1v6.4H4.5a.9.9 0 0 1-.9-.9z"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.4" y="3.4" width="7.2" height="7.2" rx="1.6"/><rect x="13.4" y="3.4" width="7.2" height="7.2" rx="1.6"/><rect x="13.4" y="13.4" width="7.2" height="7.2" rx="1.6"/><rect x="3.4" y="13.4" width="7.2" height="7.2" rx="1.6"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.4 12.6V4.2a.8.8 0 0 1 .8-.8h8.4l8 8-8.6 8.6z"/><circle cx="7.8" cy="7.8" r="1.15"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.4 2"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.6"/><path d="M12 7.7v.1"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.4 12S6 5.8 12 5.8 21.6 12 21.6 12 18 18.2 12 18.2 2.4 12 2.4 12z"/><circle cx="12" cy="12" r="2.7"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.2 7a4.7 4.7 0 0 0-6.7 0L12 8.5 10.5 7a4.7 4.7 0 1 0-6.7 6.6L12 21l8.2-7.4A4.7 4.7 0 0 0 20.2 7z"/></symbol>
+    <symbol id="i-msg" viewBox="0 0 24 24"><path d="M20.6 11.8a8 8 0 0 1-11.5 7.2L4.2 20.4l1.4-4.6A8 8 0 1 1 20.6 11.8z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.4v13.2"/><path d="M5.4 12h13.2"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.7-6"/><path d="M20 3.6v5.2h-5.2"/></symbol>
+    <symbol id="i-verified" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M8 12.2l2.8 2.8L16.2 9.6"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.4 14.4A8.4 8.4 0 0 1 9.6 3.6a8.6 8.6 0 1 0 10.8 10.8z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.1"/><path d="M12 19.3v2.1"/><path d="M2.6 12h2.1"/><path d="M19.3 12h2.1"/><path d="M5.4 5.4l1.5 1.5"/><path d="M17.1 17.1l1.5 1.5"/><path d="M18.6 5.4l-1.5 1.5"/><path d="M6.9 17.1l-1.5 1.5"/></symbol>
+  </defs>
+</svg>
+
+<!-- ============ 主导航 ============ -->
+<header class="head">
+  <div class="wrap head__in">
+    <a class="logo" href="index.html">
+      <svg class="logo__mark" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 1.6l2.5 7.9 7.9 2.5-7.9 2.5L12 22.4l-2.5-7.9L1.6 12l7.9-2.5z" fill="#18181a"/>
+        <circle cx="12" cy="12" r="2.6" fill="#fff" opacity=".9"/>
+      </svg>
+      <span class="logo__name">gblog</span>
+    </a>
+
+    <nav class="nav" aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="archive.html" aria-current="page">归档</a>
+      <a href="categories.html">分类</a>
+      <a href="tags.html">标签</a>
+      <a href="shuoshuo.html">说说</a>
+      <a href="guestbook.html">留言</a>
+      <a href="links.html">友链</a>
+    </nav>
+
+    <form class="search search--mini" action="search.html" role="search">
+      <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
+      <input type="search" name="q" placeholder="搜索…" aria-label="搜索文章">
+    </form>
+
+    <div class="head__actions">
+      <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="切换到夜间模式" title="切换到夜间模式">
+        <svg class="i" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+      <a class="btn btn--ghost btn--sm head__login" href="login.html">登录</a>
+    </div>
+  </div>
+</header>
+<!-- ============ 主体 ============ -->
+<main class="wrap layout--wide">
+  <div class="pagetop">
+    <div class="meta"><span>共 128 篇</span><span class="dot">·</span><span>最近更新 2026-03-12</span></div>
+  </div>
+
+  <section class="card feed" id="feed">
+    <div class="feed__head">
+      <h2 class="feed__title">列表</h2>
+      <div class="seg" role="tablist" aria-label="排序方式">
+        <button type="button" role="tab" aria-selected="true">最新</button>
+        <button type="button" role="tab" aria-selected="false">最热</button>
+        <button type="button" role="tab" aria-selected="false">精选</button>
+      </div>
+      <a class="feed__more" href="archive.html">按年份浏览 <svg class="i" style="width:13px;height:13px" aria-hidden="true"><use href="#i-chev"/></svg></a>
+    </div>
+
+      <article class="post">
+        <div class="post__main">
+          <div class="post__meta">
+            <span class="chip">设计系统</span>
+            <span>2026-03-12</span>
+          </div>
+          <h3 class="post__title"><a href="post.html">用 8 个 CSS 变量撑起一整套界面</a></h3>
+          <p class="post__desc">颜色、圆角、间距、阴影、缓动，只要控制在八个变量以内，改版就不会失控。这里是我们那份设计变量的最终形态，以及每个变量被砍掉又加回来的理由。</p>
+          <div class="post__foot">
+            <span class="post__author">
+              <span class="avatar" style="width:20px;height:20px;font-size:9px">林</span>
+              林间
+            </span>
+            <span class="post__stat"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg>3.2k</span>
+            <span class="post__stat"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>8 分钟</span>
+            <button class="post__save" type="button" aria-pressed="false">
+              <svg class="i" style="width:13px;height:13px" aria-hidden="true"><use href="#i-bookmark"/></svg>
+              收藏
+            </button>
+          </div>
+        </div>
+        <div class="post__thumb cover cv-b">
+          <span class="num">01</span>
+        </div>
+      </article>
+      <article class="post">
+        <div class="post__main">
+          <div class="post__meta">
+            <span class="chip">阅读体验</span>
+            <span>2026-03-09</span>
+          </div>
+          <h3 class="post__title"><a href="post.html">中文长文的行高、字距与最佳行长</a></h3>
+          <p class="post__desc">16px 正文字号配 1.72 行高只是起点。真正决定阅读节奏的是每行 34–38 个汉字这个区间，以及段间距与行距之间那个不太好描述的比例。</p>
+          <div class="post__foot">
+            <span class="post__author">
+              <span class="avatar" style="width:20px;height:20px;font-size:9px">沈</span>
+              沈迟
+            </span>
+            <span class="post__stat"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg>2.7k</span>
+            <span class="post__stat"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>11 分钟</span>
+            <button class="post__save" type="button" aria-pressed="false">
+              <svg class="i" style="width:13px;height:13px" aria-hidden="true"><use href="#i-bookmark"/></svg>
+              收藏
+            </button>
+          </div>
+        </div>
+        <div class="post__thumb cover cv-c">
+          <span class="num">02</span>
+        </div>
+      </article>
+      <article class="post">
+        <div class="post__main">
+          <div class="post__meta">
+            <span class="chip">前端工程</span>
+            <span>2026-03-05</span>
+          </div>
+          <h3 class="post__title"><a href="post.html">为什么我把目录从侧边栏挪进了正文</a></h3>
+          <p class="post__desc">侧边目录看起来很专业，但它让正文的可用宽度少了 180px。改成段内锚点加一个浮动胶囊之后，移动端的跳出率降了 11%。</p>
+          <div class="post__foot">
+            <span class="post__author">
+              <span class="avatar" style="width:20px;height:20px;font-size:9px">阿</span>
+              阿澈
+            </span>
+            <span class="post__stat"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg>4.1k</span>
+            <span class="post__stat"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>6 分钟</span>
+            <button class="post__save" type="button" aria-pressed="false">
+              <svg class="i" style="width:13px;height:13px" aria-hidden="true"><use href="#i-bookmark"/></svg>
+              收藏
+            </button>
+          </div>
+        </div>
+        <div class="post__thumb cover cv-d">
+          <span class="num">03</span>
+        </div>
+      </article>
+      <article class="post">
+        <div class="post__main">
+          <div class="post__meta">
+            <span class="chip">复盘</span>
+            <span>2026-02-28</span>
+          </div>
+          <h3 class="post__title"><a href="post.html">首页改版复盘：删掉 60% 的元素之后</a></h3>
+          <p class="post__desc">一次没有增加任何新功能的改版，只是把东西一件一件拿走。数据上停留时长涨了 24%，而代码少了四百多行。</p>
+          <div class="post__foot">
+            <span class="post__author">
+              <span class="avatar" style="width:20px;height:20px;font-size:9px">林</span>
+              林间
+            </span>
+            <span class="post__stat"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg>6.8k</span>
+            <span class="post__stat"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>9 分钟</span>
+            <button class="post__save" type="button" aria-pressed="false">
+              <svg class="i" style="width:13px;height:13px" aria-hidden="true"><use href="#i-bookmark"/></svg>
+              收藏
+            </button>
+          </div>
+        </div>
+        <div class="post__thumb cover cv-e">
+          <span class="num">04</span>
+        </div>
+      </article>
+      <article class="post">
+        <div class="post__main">
+          <div class="post__meta">
+            <span class="chip">前端工程</span>
+            <span>2026-02-21</span>
+          </div>
+          <h3 class="post__title"><a href="post.html">静态博客的搜索，可以不用后端</a></h3>
+          <p class="post__desc">一个 40KB 的倒排索引、一次在 Worker 里跑的粗粒度分词、两百毫秒内出结果。附完整实现，以及三个我踩过的坑。</p>
+          <div class="post__foot">
+            <span class="post__author">
+              <span class="avatar" style="width:20px;height:20px;font-size:9px">沈</span>
+              沈迟
+            </span>
+            <span class="post__stat"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg>1.9k</span>
+            <span class="post__stat"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>14 分钟</span>
+            <button class="post__save" type="button" aria-pressed="false">
+              <svg class="i" style="width:13px;height:13px" aria-hidden="true"><use href="#i-bookmark"/></svg>
+              收藏
+            </button>
+          </div>
+        </div>
+        <div class="post__thumb cover cv-f">
+          <span class="num">05</span>
+        </div>
+      </article>
+      <article class="post">
+        <div class="post__main">
+          <div class="post__meta">
+            <span class="chip">随笔</span>
+            <span>2026-02-14</span>
+          </div>
+          <h3 class="post__title"><a href="post.html">写给三年后的自己：别再加动效了</a></h3>
+          <p class="post__desc">每一个动效在当时都有理由。三年后再看，整个页面像在抽搐。这篇是一次克制的宣言，也是一份自用的检查清单。</p>
+          <div class="post__foot">
+            <span class="post__author">
+              <span class="avatar" style="width:20px;height:20px;font-size:9px">阿</span>
+              阿澈
+            </span>
+            <span class="post__stat"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg>9.5k</span>
+            <span class="post__stat"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>5 分钟</span>
+            <button class="post__save" type="button" aria-pressed="false">
+              <svg class="i" style="width:13px;height:13px" aria-hidden="true"><use href="#i-bookmark"/></svg>
+              收藏
+            </button>
+          </div>
+        </div>
+        <div class="post__thumb cover cv-a">
+          <span class="num">06</span>
+        </div>
+      </article>
+      <article class="post">
+        <div class="post__main">
+          <div class="post__meta">
+            <span class="chip">设计系统</span>
+            <span>2026-02-08</span>
+          </div>
+          <h3 class="post__title"><a href="post.html">间距不是 4 的倍数就算了：一套 8 点网格的落地</a></h3>
+          <p class="post__desc">先定网格再画界面，和先画界面再倒推网格，是两种完全不同的痛苦。这篇写清楚我们最后为什么选了 8 而不是 4。</p>
+          <div class="post__foot">
+            <span class="post__author">
+              <span class="avatar" style="width:20px;height:20px;font-size:9px">林</span>
+              林间
+            </span>
+            <span class="post__stat"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg>2.2k</span>
+            <span class="post__stat"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>7 分钟</span>
+            <button class="post__save" type="button" aria-pressed="false">
+              <svg class="i" style="width:13px;height:13px" aria-hidden="true"><use href="#i-bookmark"/></svg>
+              收藏
+            </button>
+          </div>
+        </div>
+        <div class="post__thumb cover cv-d">
+          <span class="num">07</span>
+        </div>
+      </article>
+      <article class="post">
+        <div class="post__main">
+          <div class="post__meta">
+            <span class="chip">阅读体验</span>
+            <span>2026-01-30</span>
+          </div>
+          <h3 class="post__title"><a href="post.html">深色模式的三种做法，以及各自的代价</a></h3>
+          <p class="post__desc">反色、换一套变量、还是跟着系统走？三种方案我们全试过，最后选的那个反而最不酷。</p>
+          <div class="post__foot">
+            <span class="post__author">
+              <span class="avatar" style="width:20px;height:20px;font-size:9px">沈</span>
+              沈迟
+            </span>
+            <span class="post__stat"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg>3.4k</span>
+            <span class="post__stat"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>10 分钟</span>
+            <button class="post__save" type="button" aria-pressed="false">
+              <svg class="i" style="width:13px;height:13px" aria-hidden="true"><use href="#i-bookmark"/></svg>
+              收藏
+            </button>
+          </div>
+        </div>
+        <div class="post__thumb cover cv-c">
+          <span class="num">08</span>
+        </div>
+      </article>
+      <article class="post">
+        <div class="post__main">
+          <div class="post__meta">
+            <span class="chip">随笔</span>
+            <span>2026-01-22</span>
+          </div>
+          <h3 class="post__title"><a href="post.html">我的写作流程：从草稿到发布只按三次键</a></h3>
+          <p class="post__desc">多数人卡住的不是写，而是发布前那一长串仪式。把流程压到三步之后，我的产出翻了一倍。</p>
+          <div class="post__foot">
+            <span class="post__author">
+              <span class="avatar" style="width:20px;height:20px;font-size:9px">阿</span>
+              阿澈
+            </span>
+            <span class="post__stat"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg>1.5k</span>
+            <span class="post__stat"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>6 分钟</span>
+            <button class="post__save" type="button" aria-pressed="false">
+              <svg class="i" style="width:13px;height:13px" aria-hidden="true"><use href="#i-bookmark"/></svg>
+              收藏
+            </button>
+          </div>
+        </div>
+        <div class="post__thumb cover cv-b">
+          <span class="num">09</span>
+        </div>
+      </article>
+      <article class="post">
+        <div class="post__main">
+          <div class="post__meta">
+            <span class="chip">前端工程</span>
+            <span>2026-01-15</span>
+          </div>
+          <h3 class="post__title"><a href="post.html">用 CSS 变量做主题切换，别用 JS 换 class</a></h3>
+          <p class="post__desc">同一个需求，两种实现，差了 60 行代码和一次闪烁。附上我们在真实项目里踩到的三个边界情况。</p>
+          <div class="post__foot">
+            <span class="post__author">
+              <span class="avatar" style="width:20px;height:20px;font-size:9px">林</span>
+              林间
+            </span>
+            <span class="post__stat"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg>5.1k</span>
+            <span class="post__stat"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>9 分钟</span>
+            <button class="post__save" type="button" aria-pressed="false">
+              <svg class="i" style="width:13px;height:13px" aria-hidden="true"><use href="#i-bookmark"/></svg>
+              收藏
+            </button>
+          </div>
+        </div>
+        <div class="post__thumb cover cv-f">
+          <span class="num">10</span>
+        </div>
+      </article>
+      <article class="post">
+        <div class="post__main">
+          <div class="post__meta">
+            <span class="chip">复盘</span>
+            <span>2026-01-06</span>
+          </div>
+          <h3 class="post__title"><a href="post.html">一年写了 128 篇之后，我删掉了 40 篇</a></h3>
+          <p class="post__desc">删除是一种编辑。这篇记录了那 40 篇为什么该删，以及我给自己定下的三条删除标准。</p>
+          <div class="post__foot">
+            <span class="post__author">
+              <span class="avatar" style="width:20px;height:20px;font-size:9px">沈</span>
+              沈迟
+            </span>
+            <span class="post__stat"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg>7.2k</span>
+            <span class="post__stat"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>12 分钟</span>
+            <button class="post__save" type="button" aria-pressed="false">
+              <svg class="i" style="width:13px;height:13px" aria-hidden="true"><use href="#i-bookmark"/></svg>
+              收藏
+            </button>
+          </div>
+        </div>
+        <div class="post__thumb cover cv-a">
+          <span class="num">11</span>
+        </div>
+      </article>
+      <article class="post">
+        <div class="post__main">
+          <div class="post__meta">
+            <span class="chip">设计系统</span>
+            <span>2025-12-28</span>
+          </div>
+          <h3 class="post__title"><a href="post.html">按钮的七种状态，以及为什么第八种不该存在</a></h3>
+          <p class="post__desc">默认、悬停、按下、聚焦、禁用、加载、成功——到这里就够了。再多一种，用户就要开始猜了。</p>
+          <div class="post__foot">
+            <span class="post__author">
+              <span class="avatar" style="width:20px;height:20px;font-size:9px">阿</span>
+              阿澈
+            </span>
+            <span class="post__stat"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg>4.6k</span>
+            <span class="post__stat"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>8 分钟</span>
+            <button class="post__save" type="button" aria-pressed="false">
+              <svg class="i" style="width:13px;height:13px" aria-hidden="true"><use href="#i-bookmark"/></svg>
+              收藏
+            </button>
+          </div>
+        </div>
+        <div class="post__thumb cover cv-e">
+          <span class="num">12</span>
+        </div>
+      </article>
+      <nav class="pager" aria-label="分页">
+        <button type="button" aria-label="上一页"><svg class="i" style="width:14px;height:14px;transform:rotate(180deg)" aria-hidden="true"><use href="#i-chev"/></svg></button>
+        <button type="button" aria-current="true">1</button>
+        <button type="button">2</button>
+        <button type="button">3</button>
+        <span class="gap">…</span>
+        <button type="button">13</button>
+        <button type="button" aria-label="下一页"><svg class="i" style="width:14px;height:14px" aria-hidden="true"><use href="#i-chev"/></svg></button>
+      </nav>
+  </section>
+</main>
+
+<!-- ============ 页脚 ============ -->
+<footer class="foot" id="foot">
+  <div class="wrap">
+
+    <div class="foot-top">
+      <a class="logo" href="index.html">
+        <svg class="logo__mark" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 1.6l2.5 7.9 7.9 2.5-7.9 2.5L12 22.4l-2.5-7.9L1.6 12l7.9-2.5z" fill="#18181a"/>
+          <circle cx="12" cy="12" r="2.6" fill="#fff" opacity=".9"/>
+        </svg>
+        <span class="logo__name">gblog</span>
+      </a>
+      <p class="foot-slogan">慢一点写，慢一点读。这里记录设计系统、前端工程与阅读体验。</p>
+      <div class="foot-social">
+        <a href="#" aria-label="邮件" title="邮件"><svg class="i" aria-hidden="true"><path d="M3.2 7.4h17.6v9.6a2.4 2.4 0 0 1-2.4 2.4H5.6a2.4 2.4 0 0 1-2.4-2.4z"/><path d="M3.6 8.2 12 13.8l8.4-5.6"/></svg></a>
+        <a href="#" aria-label="GitHub" title="GitHub"><svg class="i" aria-hidden="true"><path d="M9 19c-4 1.3-4-2.2-5.5-2.8"/><path d="M15 21v-3.4c0-1 .1-1.4-.5-2 2.3-.3 4.5-1.2 4.5-5.2a4 4 0 0 0-1.1-2.8 3.7 3.7 0 0 0-.1-2.8s-1-.3-3.3 1.3a11 11 0 0 0-5.8 0C6.4 4.5 5.4 4.8 5.4 4.8a3.7 3.7 0 0 0-.1 2.8A4 4 0 0 0 4.2 10.4c0 4 2.2 4.9 4.5 5.2-.6.6-.6 1.2-.5 2V21"/></svg></a>
+        <a href="#" aria-label="RSS" title="RSS"><svg class="i" aria-hidden="true"><path d="M5 11a8 8 0 0 1 8 8"/><path d="M5 5a14 14 0 0 1 14 14"/></svg></a>
+        <a href="#" aria-label="X" title="X"><svg class="i" aria-hidden="true"><path d="M4 4l16 16"/><path d="M20 4L4 20"/></svg></a>
+        <a href="#" aria-label="订阅" title="订阅"><svg class="i" aria-hidden="true"><path d="M18 15.8V10a6 6 0 1 0-12 0v5.8L4.2 19h15.6z"/><path d="M9.6 21.6a2.6 2.6 0 0 0 4.8 0"/></svg></a>
+      </div>
+    </div>
+
+    <div class="foot-cols">
+      <div>
+        <h4>浏览</h4>
+        <a href="index.html">首页</a>
+        <a href="archive.html">归档</a>
+        <a href="posts.html">全部文章</a>
+        <a href="topics.html">专题</a>
+      </div>
+      <div>
+        <h4>分类</h4>
+        <a href="category.html">设计系统</a>
+        <a href="category.html">前端工程</a>
+        <a href="category.html">阅读体验</a>
+        <a href="categories.html">全部分类</a>
+      </div>
+      <div>
+        <h4>互动</h4>
+        <a href="shuoshuo.html">说说</a>
+        <a href="guestbook.html">留言</a>
+        <a href="links.html">友链</a>
+        <a href="login.html">登录</a>
+      </div>
+      <div>
+        <h4>站内</h4>
+        <a href="about.html">关于本站</a>
+        <a href="search.html">搜索</a>
+        <a href="tags.html">全部标签</a>
+        <a href="index.html">RSS 订阅</a>
+      </div>
+      <div>
+        <h4>友链</h4>
+        <a href="links.html">周一舟</a>
+        <a href="links.html">沈迟</a>
+        <a href="links.html">阿澈</a>
+        <a href="links.html">更多…</a>
+      </div>
+      <div>
+        <h4>标签</h4>
+        <a href="tag.html">CSS</a>
+        <a href="tag.html">排版</a>
+        <a href="tag.html">设计系统</a>
+        <a href="tags.html">全部标签</a>
+      </div>
+    </div>
+
+    <div class="foot-base">
+      <p>© 2026 <b>gblog</b> · 用一点耐心做的东西</p>
+      <p class="foot-meta">
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">京ICP备 2026000000 号-1</a>
+        <span class="dot">·</span>
+        <a href="https://beian.mps.gov.cn/" target="_blank" rel="noopener">京公网安备 11010502000000 号</a>
+      </p>
+    </div>
+
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
