@@ -28,6 +28,7 @@
   --r-md: 10px;
   --r-sm: 8px;
   --r-ctl: 8px;
+  --r-tag: 999px;
 
   --sh-1: 0 1px 2px rgba(20, 20, 22, 0.045);
   --sh-2: 0 6px 20px -8px rgba(20, 20, 22, 0.12);
@@ -211,8 +212,8 @@ p {
   display: inline-flex;
   align-items: center;
   height: 22px;
-  padding: 0 9px;
-  border-radius: 6px;
+  padding: 0 11px;
+  border-radius: var(--r-tag);
   font-size: 13.5px;
   font-weight: 500;
   background: var(--brand-soft);
@@ -1558,8 +1559,8 @@ p {
   align-items: center;
   gap: 6px;
   height: 30px;
-  padding: 0 13px;
-  border-radius: var(--r-ctl);
+  padding: 0 14px;
+  border-radius: var(--r-tag);
   border: 1px solid var(--line);
   background: var(--surface-2);
   font-size: 15px;
@@ -2973,7 +2974,7 @@ mark {
   gap: 7px;
   padding: 7px 15px;
   border: 1px solid var(--line);
-  border-radius: var(--r-ctl);
+  border-radius: var(--r-tag);
   background: var(--surface);
   color: var(--ink-2);
   line-height: 1.5;
