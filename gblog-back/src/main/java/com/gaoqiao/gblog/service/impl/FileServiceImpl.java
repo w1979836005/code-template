@@ -4,6 +4,7 @@ import com.gaoqiao.gblog.common.ErrorCode;
 import com.gaoqiao.gblog.constant.FileConstant;
 import com.gaoqiao.gblog.exception.BusinessException;
 import com.gaoqiao.gblog.service.FileService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
@@ -23,6 +24,7 @@ import java.util.UUID;
 /**
 * @author wangm
 */
+@Slf4j
 @Service
 public class FileServiceImpl implements FileService {
 
@@ -52,8 +54,11 @@ public class FileServiceImpl implements FileService {
 
     @Override
     public String uploadFile(String type, MultipartFile file) {
+        long startTime = System.currentTimeMillis();
         //校验请求参数
         validFileUploadRequest(type, file);
+        //校验通过才继续落盘，这里只留调试日志，避免正常上传刷屏
+        log.debug("文件上传校验通过：type={}, filename={}, size={}B", type, file.getOriginalFilename(), file.getSize());
         //落盘：type/yyyyMMdd/uuid.ext
         String relativePath = buildRelativePath(type, resolveExtension(file.getOriginalFilename()));
         Path target = resolveStorageRoot().resolve(relativePath);
@@ -61,10 +66,13 @@ public class FileServiceImpl implements FileService {
             Files.createDirectories(target.getParent());
             file.transferTo(target);
         } catch (IOException | IllegalStateException e) {
+            log.error("文件落盘失败：type={}, target={}", type, target, e);
             throw new BusinessException(ErrorCode.FILE_UPLOAD_ERROR);
         }
         //返回可访问URL
-        return contextPath + accessPrefix + "/" + relativePath;
+        String url = contextPath + accessPrefix + "/" + relativePath;
+        log.info("文件落盘成功：type={}, relativePath={}, url={}, cost={}ms", type, relativePath, url, System.currentTimeMillis() - startTime);
+        return url;
     }
 
     /**

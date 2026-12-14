@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    测试专用日志配置：只打控制台，不写 logs/ 下的文件，
+    避免单元测试往真实日志目录里灌日志（Logback 会优先加载 logback-test.xml）
+-->
+<configuration scan="false">
+
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level %logger{40} : %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <logger name="com.gaoqiao.gblog" level="DEBUG"/>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+</configuration>
