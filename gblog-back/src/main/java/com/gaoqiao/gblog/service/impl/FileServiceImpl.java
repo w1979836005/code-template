@@ -57,11 +57,13 @@ public class FileServiceImpl implements FileService {
         long startTime = System.currentTimeMillis();
         //校验请求参数
         validFileUploadRequest(type, file);
-        //校验通过才继续落盘，这里只留调试日志，避免正常上传刷屏
-        log.debug("文件上传校验通过：type={}, filename={}, size={}B", type, file.getOriginalFilename(), file.getSize());
+        //service 层记录每一步在做什么：扩展名 -> 落盘路径 -> 落盘 -> 返回URL
+        String extension = resolveExtension(file.getOriginalFilename());
+        log.info("文件上传开始：type={}, filename={}, size={}B, extension={}", type, file.getOriginalFilename(), file.getSize(), extension);
         //落盘：type/yyyyMMdd/uuid.ext
-        String relativePath = buildRelativePath(type, resolveExtension(file.getOriginalFilename()));
+        String relativePath = buildRelativePath(type, extension);
         Path target = resolveStorageRoot().resolve(relativePath);
+        log.debug("落盘目标路径：{}", target);
         try {
             Files.createDirectories(target.getParent());
             file.transferTo(target);
@@ -71,7 +73,7 @@ public class FileServiceImpl implements FileService {
         }
         //返回可访问URL
         String url = contextPath + accessPrefix + "/" + relativePath;
-        log.info("文件落盘成功：type={}, relativePath={}, url={}, cost={}ms", type, relativePath, url, System.currentTimeMillis() - startTime);
+        log.info("文件落盘完成：relativePath={}, url={}, cost={}ms", relativePath, url, System.currentTimeMillis() - startTime);
         return url;
     }
 

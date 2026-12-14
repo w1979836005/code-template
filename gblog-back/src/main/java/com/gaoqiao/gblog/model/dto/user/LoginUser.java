@@ -11,4 +11,5 @@ public class LoginUser {
     private Long userId;
     private String userAccount;
     private String userRole;
+    private String username;
 }

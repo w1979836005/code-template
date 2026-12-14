@@ -63,7 +63,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
         //登录成功生成token存入内存（默认48小时过期），返回响应体
         String token = JwtUtil.generateToken(user.getId(), user.getUserAccount(),user.getUserRole());
         //存入cache
-        TokenCache.put(token, new LoginUser(user.getId(),user.getUserAccount(),user.getUserRole()));
+        TokenCache.put(token, new LoginUser(user.getId(),user.getUserAccount(),user.getUserRole(),user.getUsername()));
 
         //封装VO返回(脱敏)
         UserLoginVO userLoginVO = new UserLoginVO();

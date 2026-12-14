@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
     日志配置：
-    1. 控制台照常输出
+    1. 控制台与文件使用同一格式：时间 | 级别 | traceId | 类名:行号 | 内容
     2. 同时按级别分流写文件（文件名按天，如 logs/default/20261214.log）：
        default/ 全部日志（与控制台输出一致，排查主力）
        info/    只收 INFO
@@ -11,8 +11,16 @@
 -->
 <configuration scan="false">
 
-    <!-- 复用 Spring Boot 的日志格式与颜色转换器（CONSOLE_LOG_PATTERN / FILE_LOG_PATTERN） -->
+    <!-- 复用 Spring Boot 的默认 logger 级别设置（给 Tomcat 之类降噪） -->
     <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+
+    <!--
+        日志格式：时间 | 级别 | traceId | 类名:行号 | 内容
+        %-7level     级别左对齐补空格，和示例日志对齐
+        %X{traceId}  取 MDC 里的请求ID；非请求线程（如启动日志）打一个短横线
+        %logger{0}   只显示类名
+    -->
+    <property name="LOG_PATTERN" value="%d{yyyy-MM-dd HH:mm:ss} | %-7level | %X{traceId:--} | %logger{0}:%line | %msg%n"/>
 
     <!--
         日志根目录：logging.file.path，默认 logs
@@ -24,7 +32,7 @@
     <!-- 控制台（编码沿用平台默认，避免 Windows 控制台/IDEA 控制台中文乱码） -->
     <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
-            <pattern>${CONSOLE_LOG_PATTERN}</pattern>
+            <pattern>${LOG_PATTERN}</pattern>
         </encoder>
     </appender>
 
@@ -36,7 +44,7 @@
             <cleanHistoryOnStart>true</cleanHistoryOnStart>
         </rollingPolicy>
         <encoder>
-            <pattern>${FILE_LOG_PATTERN}</pattern>
+            <pattern>${LOG_PATTERN}</pattern>
             <charset>UTF-8</charset>
         </encoder>
     </appender>
@@ -54,7 +62,7 @@
             <cleanHistoryOnStart>true</cleanHistoryOnStart>
         </rollingPolicy>
         <encoder>
-            <pattern>${FILE_LOG_PATTERN}</pattern>
+            <pattern>${LOG_PATTERN}</pattern>
             <charset>UTF-8</charset>
         </encoder>
     </appender>
@@ -72,7 +80,7 @@
             <cleanHistoryOnStart>true</cleanHistoryOnStart>
         </rollingPolicy>
         <encoder>
-            <pattern>${FILE_LOG_PATTERN}</pattern>
+            <pattern>${LOG_PATTERN}</pattern>
             <charset>UTF-8</charset>
         </encoder>
     </appender>
@@ -90,7 +98,7 @@
             <cleanHistoryOnStart>true</cleanHistoryOnStart>
         </rollingPolicy>
         <encoder>
-            <pattern>${FILE_LOG_PATTERN}</pattern>
+            <pattern>${LOG_PATTERN}</pattern>
             <charset>UTF-8</charset>
         </encoder>
     </appender>

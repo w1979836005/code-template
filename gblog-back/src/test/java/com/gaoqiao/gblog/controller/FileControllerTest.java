@@ -99,7 +99,7 @@ class FileControllerTest {
     @BeforeEach
     void setUp() {
         //直接放一个登录用户到本地缓存，模拟已登录
-        TokenCache.put(TOKEN, new LoginUser(1L, "tester", UserRoleEnum.USER.getCode()));
+        TokenCache.put(TOKEN, new LoginUser(1L, "tester", UserRoleEnum.USER.getCode(), "测试用户"));
     }
 
     @AfterEach
