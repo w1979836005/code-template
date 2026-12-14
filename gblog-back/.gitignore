@@ -31,3 +31,6 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### 运行期上传目录 ###
+uploads/

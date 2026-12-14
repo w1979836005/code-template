@@ -93,3 +93,117 @@ is_delete=0 AND status=1 AND audit_status=2 AND visibility=0 AND published_at<=N
 - 每完成一项，列出改动文件清单和改动摘要。
 
 例如user相关的数字，0 1 2 标识gender我已经新建了constant/UserConstant放，post也一样，我新建好了PostConstant
+
+
+
+# 补充文件上传接口
+
+【项目背景】
+当前博客后端已经有了post、user的接口，我现在需要补充file文件上传的接口，对于文件上传接口目前已经有：
+
+```java
+@RestController
+@RequestMapping("/file")
+public class FileController {
+
+}
+
+```
+
+```java
+public class FileServiceImpl implements FileService {
+    @Override
+    public String uploadFile(String type, MultipartFile file) {
+        return "";
+    }
+
+    /**
+     * 校验请求参数
+     * @param type 文件类型
+     * @param file 文件
+     */
+    private void validFileUploadRequest(String type, MultipartFile file) {
+        //非空校验
+        if(type == null || file == null || file.isEmpty()) {
+            throw new BusinessException(ErrorCode.PARAM_ERROR);
+        }
+
+        //文件类型校验
+        if(!type.equals(FileConstant.FILE_TYPE_AVATAR) && !type.equals( FileConstant.FILE_TYPE_OTHER) ) {
+            throw new BusinessException(ErrorCode.PARAM_ERROR,"文件请求类型错误");
+        }
+
+        //文件大小校验
+
+        //文件扩展名类型校验  -other  -avatar：限制为图片
+
+        //落盘
+
+        //返回可访问URL
+    }
+}
+
+```
+
+```yaml
+server:
+  # 启动端口
+  port: 8081
+  # 接口访问前缀
+  servlet:
+    context-path: /api
+spring:
+  application:
+    # 应用名称
+    name: gblog
+  # 数据库配置
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://127.0.0.1:3306/gblog?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true&zeroDateTimeBehavior=convertToNull
+    username: root
+    password: 123456
+  # 文件上传限制
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 10MB
+
+# springdoc-openapi项目配置
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+  group-configs:
+      paths-to-match: '/**'
+      packages-to-scan: com.gaoqiao.gblog.controller
+
+jwt:
+  # HS256 要求 >= 32 字节
+  secret: ${JWT_SECRET:gblog-secret-key-please-change-me-32bytes-min}
+  # 过期毫秒数，48 小时
+  expiration: 172800000
+
+# 业务开关配置
+gblog:
+  post:
+    # 帖子审核开关：true 提交审核后进入待审核；false 提交即发布（audit_status 直接为审核通过）
+    audit-enabled: true
+
+file:
+  static-dir: uploads
+  access-prefix: /files
+```
+
+
+【任务目标】
+1. 先在test中写FileControllerTest，先写测试用例（遵循TDD开发规范）
+2. 补充文件上传接口，根据我现在有的注释以及配置
+3. 补充后启动跑测试，测试若失败，则修补bug，结束后停止掉运行的程序
+
+【通用约束】
+- 先阅读项目代码，确认技术栈、分层结构、ORM 用法，严格遵循现有代码风格和命名习惯。
+- 不要引入新的第三方依赖。
+- 所有状态值必须通过枚举/常量引用，禁止在代码里出现魔法数字。
+- 不要修改 user 表及其相关代码。
+- 每完成一项，列出改动文件清单和改动摘要。

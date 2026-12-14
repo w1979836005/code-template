@@ -25,7 +25,12 @@ public enum ErrorCode {
     // 业务错误
     USER_NOT_EXIST(10001, "用户不存在"),
     PASSWORD_ERROR(10002, "密码错误"),
-    USER_BANNED(10003, "账号已被封禁");
+    USER_BANNED(10003, "账号已被封禁"),
+
+    // 文件相关
+    FILE_TYPE_NOT_ALLOWED(20001, "文件类型不支持"),
+    FILE_SIZE_EXCEEDED(20002, "文件大小超出限制"),
+    FILE_UPLOAD_ERROR(20003, "文件上传失败");
 
     /**
      * 错误码

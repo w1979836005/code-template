@@ -14,6 +14,11 @@ spring:
     url: jdbc:mysql://127.0.0.1:3306/gblog?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true&zeroDateTimeBehavior=convertToNull
     username: root
     password: 123456
+  # 文件上传限制
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 10MB
 
 # springdoc-openapi项目配置
 springdoc:
@@ -36,3 +41,8 @@ gblog:
   post:
     # 帖子审核开关：true 提交审核后进入待审核；false 提交即发布（audit_status 直接为审核通过）
     audit-enabled: true
+
+file:
+  static-dir: uploads
+  # 可访问URL前缀，最终地址形如 /api/file/avatar/20261214/xxx.png
+  access-prefix: /file
