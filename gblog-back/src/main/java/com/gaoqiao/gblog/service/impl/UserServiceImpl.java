@@ -18,6 +18,7 @@ import com.gaoqiao.gblog.service.UserService;
 import com.gaoqiao.gblog.mapper.UserMapper;
 import com.gaoqiao.gblog.utils.JwtUtil;
 import com.gaoqiao.gblog.utils.AuthUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
@@ -33,6 +34,7 @@ import java.util.List;
 * @description 针对表【user(用户表)】的数据库操作Service实现
 * @createDate 2026-12-09 14:23:09
 */
+@Slf4j
 @Service
 public class UserServiceImpl extends ServiceImpl<UserMapper, User>
     implements UserService{
@@ -45,6 +47,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
     public UserLoginVO userLogin(UserLoginRequest userLoginRequest) {
         //校验请求参数
         validateLoginRequest(userLoginRequest);
+        log.info("用户登录开始：account={}", userLoginRequest.getUserAccount());
         //查库是否有当前用户（账号=账号）
         User user = getUserByUserAccount(userLoginRequest.getUserAccount());
 
@@ -64,6 +67,8 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
         String token = JwtUtil.generateToken(user.getId(), user.getUserAccount(),user.getUserRole());
         //存入cache
         TokenCache.put(token, new LoginUser(user.getId(),user.getUserAccount(),user.getUserRole(),user.getUsername()));
+        log.info("用户登录成功：userId={}, account={}, role={}, username={}",
+                user.getId(), user.getUserAccount(), user.getUserRole(), user.getUsername());
 
         //封装VO返回(脱敏)
         UserLoginVO userLoginVO = new UserLoginVO();
@@ -77,6 +82,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
     @Override
     public UserVO userRegister(UserRegisterRequest userRegisterRequest) {
         //校验请求参数
+        log.info("用户注册开始：account={}", userRegisterRequest.getUserAccount());
         validateRegisterRequest(userRegisterRequest);
         //查库确认是否用户已注册（查询账号）
         LambdaQueryWrapper<User> queryWrapper = new LambdaQueryWrapper<>();
@@ -97,6 +103,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
         //入库（唯一索引兜底：逻辑删除过的账号仍然占着账号，这里统一转成友好提示）
         try {
             this.save(user);
+            log.info("注册信息已入库：userId={}, account={}", user.getId(), user.getUserAccount());
         } catch (DuplicateKeyException e) {
             throw new BusinessException(ErrorCode.PARAM_ERROR, "该账号已存在");
         }
@@ -113,6 +120,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
             return;
         }
         TokenCache.remove(token);
+        log.info("用户退出登录，token 已从缓存移除");
     }
 
     @Override
@@ -121,6 +129,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
             throw new BusinessException(ErrorCode.NOT_LOGIN);
         }
         User user = this.getById(userId);
+        log.debug("查询用户资料：userId={}", userId);
         if (user == null) {
             throw new BusinessException(ErrorCode.USER_NOT_EXIST);
         }
@@ -157,6 +166,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
     public UserVO addUser(UserAddRequest userAddRequest) {
         //校验请求参数
         validateAddRequest(userAddRequest);
+        log.info("新增用户开始：account={}, role={}", userAddRequest.getUserAccount(), userAddRequest.getUserRole());
         //查库是否已有当前账户的用户
         if(getUserByUserAccount(userAddRequest.getUserAccount()) != null) {
             throw new BusinessException(ErrorCode.PARAM_ERROR, "该账号已存在");
@@ -190,6 +200,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
         } catch (DuplicateKeyException e) {
             throw new BusinessException(ErrorCode.PARAM_ERROR, "该账号已存在");
         }
+        log.info("新增用户完成：userId={}, account={}, role={}", user.getId(), user.getUserAccount(), user.getUserRole());
 
         //构建返回对象
         UserVO userVO = new UserVO();
@@ -212,6 +223,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
             throw new BusinessException(ErrorCode.USER_NOT_EXIST);
         }
         validateOperable(target);
+        log.info("删除用户：targetId={}, targetAccount={}", target.getId(), target.getUserAccount());
         //逻辑删除
         boolean result = this.removeById(id);
         if(!result) {
@@ -219,6 +231,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
         }
         //删除后让该用户所有token失效
         TokenCache.removeByUserId(id);
+        log.info("用户已逻辑删除，相关 token 已失效：targetId={}", id);
     }
 
     /**
@@ -244,6 +257,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
     public UserVO updateUser(UserUpdateRequest userUpdateRequest) {
         //校验请求参数
         validateUpdateRequest(userUpdateRequest);
+        log.info("更新用户开始：targetId={}", userUpdateRequest.getId());
         //查询数据库是否有该id的用户
         User exit = this.getById(userUpdateRequest.getId());
         if(exit == null) {
@@ -301,6 +315,8 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
         if(passwordChanged || blocked || roleChanged) {
             TokenCache.removeByUserId(userUpdateRequest.getId());
         }
+        log.info("更新用户完成：targetId={}, passwordChanged={}, blocked={}, roleChanged={}",
+                userUpdateRequest.getId(), passwordChanged, blocked, roleChanged);
         //返回数据库中最新的数据（脱敏）
         User user = this.getById(userUpdateRequest.getId());
         if(user == null) {
@@ -315,6 +331,8 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
     public UserVO editorUser(Long userId, UserEditorRequest userEditorRequest) {
         //校验请求参数
         validateEditorRequest(userId, userEditorRequest);
+        log.info("用户编辑资料开始：userId={}, changePassword={}",
+                userId, StringUtils.hasText(userEditorRequest.getUserPassword()));
         //查询当前登录用户
         User user = this.getById(userId);
         if(user == null) {
@@ -359,6 +377,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
         if(passwordChanged) {
             TokenCache.removeByUserId(userId);
         }
+        log.info("用户编辑资料完成：userId={}", userId);
         //返回数据库中最新的数据（脱敏）
         User latest = this.getById(userId);
         if(latest == null) {
@@ -373,6 +392,8 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
     public PageResult<UserVO> listUser(UserQueryRequest userQueryRequest) {
         //校验分页参数
         validateQueryRequest(userQueryRequest);
+        log.debug("分页查询用户：page={}, pageSize={}, keyword={}",
+                userQueryRequest.getPage(), userQueryRequest.getPageSize(), userQueryRequest.getKeyword());
         //构建查询条件
         LambdaQueryWrapper<User> queryWrapper = new LambdaQueryWrapper<>();
         //关键词：昵称、账号、手机号、邮箱模糊匹配
@@ -396,6 +417,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
         //分页查询（依赖 MybatisPlusConfig 里注册的分页插件）
         Page<User> page = new Page<>(userQueryRequest.getPage(), userQueryRequest.getPageSize());
         Page<User> userPage = this.page(page, queryWrapper);
+        log.debug("用户查询结果：total={}, records={}", userPage.getTotal(), userPage.getRecords().size());
         //转换成VO返回（脱敏）
         List<UserVO> records = new ArrayList<>();
         for(User user : userPage.getRecords()) {

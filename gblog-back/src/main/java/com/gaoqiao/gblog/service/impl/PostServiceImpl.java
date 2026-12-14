@@ -17,6 +17,7 @@ import com.gaoqiao.gblog.service.PostService;
 import com.gaoqiao.gblog.service.UserService;
 import com.gaoqiao.gblog.mapper.PostMapper;
 import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -31,6 +32,7 @@ import java.util.List;
 * @description 针对表【post(帖子表)】的数据库操作Service实现
 * @createDate 2026-12-10 23:54:16
 */
+@Slf4j
 @Service
 public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
     implements PostService{
@@ -52,6 +54,8 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         validateAddRequest(postAddRequest);
         //发布人从token里取，不信任前端传参
         LoginUser loginUser = userService.requireLoginUser();
+        log.info("新增帖子开始：userId={}, title={}, submitAudit={}",
+                loginUser.getUserId(), postAddRequest.getTitle(), postAddRequest.getSubmitAudit());
         //构建入库post
         Post post = new Post();
         post.setUserId(loginUser.getUserId());
@@ -76,6 +80,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             throw new BusinessException(ErrorCode.ERROR, "发布失败，请重试");
         }
         //返回数据库中最新的数据
+        log.info("帖子已入库：postId={}, status={}, auditStatus={}", post.getId(), post.getStatus(), post.getAuditStatus());
         return toDetailVO(getPostById(post.getId()));
     }
 
@@ -92,6 +97,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         Post target = getPostById(id);
         LoginUser operator = userService.requireLoginUser();
         boolean isAdmin = userService.isAdmin(operator);
+        log.info("删除帖子：postId={}, operatorId={}, isAdmin={}", id, operator.getUserId(), isAdmin);
         //作者本人可以删自己的，管理员可以删任何人的
         if(!isAdmin && !operator.getUserId().equals(target.getUserId())) {
             throw new BusinessException(ErrorCode.NO_PERMISSION);
@@ -101,6 +107,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         if(!result) {
             throw new BusinessException(ErrorCode.ERROR, "删除失败");
         }
+        log.info("帖子已逻辑删除：postId={}", id);
     }
 
     @Override
@@ -109,6 +116,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         validateUpdateRequest(postUpdateRequest);
         //查询数据库是否有该帖子
         Post exist = getPostById(postUpdateRequest.getId());
+        log.debug("修改帖子：postId={}, currentTitle={}", postUpdateRequest.getId(), exist.getTitle());
         //构建更新对象：只设置前端传递的字段，未传的字段不会被拼进SQL（MyBatis-Plus 默认忽略 null 字段）
         Post updatePost = new Post();
         updatePost.setId(exist.getId());
@@ -137,6 +145,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         if(!result) {
             throw new BusinessException(ErrorCode.ERROR, "更新失败，请重试");
         }
+        log.info("帖子修改完成：postId={}", exist.getId());
         //返回数据库中最新的数据
         return toDetailVO(getPostById(exist.getId()));
     }
@@ -145,6 +154,8 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
     public PostDetailVO editorPost(Long userId, PostEditorRequest postEditorRequest) {
         //校验请求参数
         validateEditorRequest(userId, postEditorRequest);
+        log.info("编辑帖子开始：userId={}, postId={}, submitAudit={}",
+                userId, postEditorRequest.getId(), postEditorRequest.getSubmitAudit());
         //查询要编辑的帖子
         Post exist = getPostById(postEditorRequest.getId());
         //只能改自己的帖子，别人的帖子只能由管理员改
@@ -187,6 +198,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         if(!result) {
             throw new BusinessException(ErrorCode.ERROR, "更新失败，请重试");
         }
+        log.info("帖子编辑完成：postId={}", updatePost.getId());
         //返回数据库中最新的数据
         return toDetailVO(getPostById(exist.getId()));
     }
@@ -197,6 +209,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             throw new BusinessException(ErrorCode.PARAM_ERROR, "传入id不合法");
         }
         Post exist = getPostById(id);
+        log.info("提交审核：postId={}", id);
         //只有作者本人能提交自己的帖子
         LoginUser loginUser = userService.requireLoginUser();
         if(!loginUser.getUserId().equals(exist.getUserId())) {
@@ -210,6 +223,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         if(!result) {
             throw new BusinessException(ErrorCode.ERROR, "提交审核失败，请重试");
         }
+        log.info("提交审核完成：postId={}", id);
         return toDetailVO(getPostById(id));
     }
 
@@ -217,6 +231,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
     public PostDetailVO auditPost(PostAuditRequest postAuditRequest) {
         //校验请求参数
         validateAuditRequest(postAuditRequest);
+        log.info("审核开始：postId={}, approved={}", postAuditRequest.getId(), postAuditRequest.getApproved());
         //只审核待审核的帖子，避免重复审核覆盖结果
         Post exist = getPostById(postAuditRequest.getId());
         if(exist.getAuditStatus() == null
@@ -248,6 +263,8 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         if(!result) {
             throw new BusinessException(ErrorCode.ERROR, "审核失败，请重试");
         }
+        log.info("审核完成：postId={}, approved={}, auditorId={}",
+                postAuditRequest.getId(), postAuditRequest.getApproved(), auditor.getUserId());
         return toDetailVO(getPostById(exist.getId()));
     }
 
@@ -257,6 +274,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             throw new BusinessException(ErrorCode.PARAM_ERROR, "传入id不合法");
         }
         Post exist = getPostById(id);
+        log.info("下线帖子：postId={}, currentStatus={}", id, exist.getStatus());
         if(exist.getStatus() != null && exist.getStatus() == PostConstant.STATUS_OFFLINE) {
             throw new BusinessException(ErrorCode.PARAM_ERROR, "该帖子已经是下线状态");
         }
@@ -268,6 +286,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         if(!result) {
             throw new BusinessException(ErrorCode.ERROR, "下线失败，请重试");
         }
+        log.info("帖子已下线：postId={}", id);
         return toDetailVO(getPostById(id));
     }
 
@@ -275,6 +294,8 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
     public PageResult<PostVO> listPost(PostQueryRequest postQueryRequest) {
         //校验分页参数
         validateQueryRequest(postQueryRequest);
+        log.debug("分页查询帖子：page={}, pageSize={}, keyword={}",
+                postQueryRequest.getPage(), postQueryRequest.getPageSize(), postQueryRequest.getKeyword());
         //构建查询条件
         LambdaQueryWrapper<Post> queryWrapper = new LambdaQueryWrapper<>();
         //列表不查正文（mediumtext 字段，只有详情才需要）
@@ -303,6 +324,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
         //分页查询（依赖 MybatisPlusConfig 里注册的分页插件）
         Page<Post> page = new Page<>(postQueryRequest.getPage(), postQueryRequest.getPageSize());
         Page<Post> postPage = this.page(page, queryWrapper);
+        log.debug("帖子查询结果：total={}, records={}", postPage.getTotal(), postPage.getRecords().size());
         //转换成VO返回
         List<PostVO> records = new ArrayList<>();
         for(Post post : postPage.getRecords()) {
@@ -317,6 +339,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post>
             throw new BusinessException(ErrorCode.PARAM_ERROR, "传入id不合法");
         }
         Post post = getPostById(id);
+        log.debug("查询帖子详情：postId={}", id);
         //不满足前台可见条件的帖子，只有作者本人和管理员能看
         LoginUser loginUser = userService.getLoginUser();
         boolean isAuthor = loginUser != null && loginUser.getUserId().equals(post.getUserId());

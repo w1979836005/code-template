@@ -9,11 +9,13 @@ import com.gaoqiao.gblog.model.vo.post.PostVO;
 import com.gaoqiao.gblog.service.PostService;
 import com.gaoqiao.gblog.service.UserService;
 import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
 /**
  * 帖子控制器
  */
+@Slf4j
 @RestController
 @RequestMapping("/post")
 public class PostController {
@@ -31,7 +33,13 @@ public class PostController {
     @PostMapping("/add")
     @AuthCheck(userRole = UserRoleEnum.USER)
     public BaseResponse<PostDetailVO> addPost(@RequestBody PostAddRequest postAddRequest) {
+        LoginUser loginUser = userService.requireLoginUser();
+        log.info("新增帖子请求：userId={}, account={}, title={}, submitAudit={}",
+                loginUser.getUserId(), loginUser.getUserAccount(),
+                postAddRequest.getTitle(), postAddRequest.getSubmitAudit());
         PostDetailVO postDetailVO = postService.addPost(postAddRequest);
+        log.info("新增帖子完成：postId={}, status={}, auditStatus={}",
+                postDetailVO.getId(), postDetailVO.getStatus(), postDetailVO.getAuditStatus());
         return ResultUtil.success(postDetailVO);
     }
 
@@ -43,7 +51,11 @@ public class PostController {
     @DeleteMapping("/delete")
     @AuthCheck(userRole = UserRoleEnum.USER)
     public BaseResponse<Void> deletePost(@RequestBody DeleteRequest deleteRequest) {
+        LoginUser operator = userService.requireLoginUser();
+        log.info("删除帖子请求：operatorId={}, account={}, postId={}",
+                operator.getUserId(), operator.getUserAccount(), deleteRequest.getId());
         postService.deletePost(deleteRequest);
+        log.info("删除帖子完成：postId={}", deleteRequest.getId());
         return ResultUtil.success();
     }
 
@@ -55,7 +67,11 @@ public class PostController {
     @PostMapping("/update")
     @AuthCheck(userRole = UserRoleEnum.ADMIN)
     public BaseResponse<PostDetailVO> updatePost(@RequestBody PostUpdateRequest postUpdateRequest) {
+        LoginUser operator = userService.requireLoginUser();
+        log.info("修改帖子请求：operatorId={}, account={}, postId={}",
+                operator.getUserId(), operator.getUserAccount(), postUpdateRequest.getId());
         PostDetailVO postDetailVO = postService.updatePost(postUpdateRequest);
+        log.info("修改帖子完成：postId={}, title={}", postDetailVO.getId(), postDetailVO.getTitle());
         return ResultUtil.success(postDetailVO);
     }
 
@@ -69,7 +85,12 @@ public class PostController {
     public BaseResponse<PostDetailVO> editorPost(@RequestBody PostEditorRequest postEditorRequest) {
         //当前登录用户id从token里取，不信任前端传参
         LoginUser loginUser = userService.requireLoginUser();
+        log.info("编辑帖子请求：userId={}, account={}, postId={}, submitAudit={}",
+                loginUser.getUserId(), loginUser.getUserAccount(),
+                postEditorRequest.getId(), postEditorRequest.getSubmitAudit());
         PostDetailVO postDetailVO = postService.editorPost(loginUser.getUserId(), postEditorRequest);
+        log.info("编辑帖子完成：postId={}, status={}, auditStatus={}",
+                postDetailVO.getId(), postDetailVO.getStatus(), postDetailVO.getAuditStatus());
         return ResultUtil.success(postDetailVO);
     }
 
@@ -81,7 +102,12 @@ public class PostController {
     @PostMapping("/submit-audit")
     @AuthCheck(userRole = UserRoleEnum.USER)
     public BaseResponse<PostDetailVO> submitAudit(@RequestParam Long id) {
+        LoginUser loginUser = userService.requireLoginUser();
+        log.info("提交审核请求：userId={}, account={}, postId={}",
+                loginUser.getUserId(), loginUser.getUserAccount(), id);
         PostDetailVO postDetailVO = postService.submitAudit(id);
+        log.info("提交审核完成：postId={}, status={}, auditStatus={}",
+                postDetailVO.getId(), postDetailVO.getStatus(), postDetailVO.getAuditStatus());
         return ResultUtil.success(postDetailVO);
     }
 
@@ -93,7 +119,13 @@ public class PostController {
     @PostMapping("/audit")
     @AuthCheck(userRole = UserRoleEnum.ADMIN)
     public BaseResponse<PostDetailVO> auditPost(@RequestBody PostAuditRequest postAuditRequest) {
+        LoginUser auditor = userService.requireLoginUser();
+        log.info("审核帖子请求：auditorId={}, account={}, postId={}, approved={}",
+                auditor.getUserId(), auditor.getUserAccount(),
+                postAuditRequest.getId(), postAuditRequest.getApproved());
         PostDetailVO postDetailVO = postService.auditPost(postAuditRequest);
+        log.info("审核帖子完成：postId={}, status={}, auditStatus={}",
+                postDetailVO.getId(), postDetailVO.getStatus(), postDetailVO.getAuditStatus());
         return ResultUtil.success(postDetailVO);
     }
 
@@ -105,7 +137,11 @@ public class PostController {
     @PostMapping("/offline")
     @AuthCheck(userRole = UserRoleEnum.ADMIN)
     public BaseResponse<PostDetailVO> offlinePost(@RequestParam Long id) {
+        LoginUser operator = userService.requireLoginUser();
+        log.info("下线帖子请求：operatorId={}, account={}, postId={}",
+                operator.getUserId(), operator.getUserAccount(), id);
         PostDetailVO postDetailVO = postService.offlinePost(id);
+        log.info("下线帖子完成：postId={}, status={}", postDetailVO.getId(), postDetailVO.getStatus());
         return ResultUtil.success(postDetailVO);
     }
 
@@ -117,7 +153,13 @@ public class PostController {
     @PostMapping("/list")
     @AuthCheck(userRole = UserRoleEnum.GUEST)
     public BaseResponse<PageResult<PostVO>> listPost(@RequestBody PostQueryRequest postQueryRequest) {
+        LoginUser loginUser = userService.getLoginUser();
+        log.info("分页查询帖子：userId={}, page={}, pageSize={}, keyword={}, userIdFilter={}",
+                loginUser == null ? null : loginUser.getUserId(),
+                postQueryRequest.getPage(), postQueryRequest.getPageSize(),
+                postQueryRequest.getKeyword(), postQueryRequest.getUserId());
         PageResult<PostVO> pageResult = postService.listPost(postQueryRequest);
+        log.info("分页查询帖子完成：total={}, records={}", pageResult.getTotal(), pageResult.getRecords().size());
         return ResultUtil.success(pageResult);
     }
 
@@ -129,7 +171,11 @@ public class PostController {
     @GetMapping("/detail")
     @AuthCheck(userRole = UserRoleEnum.GUEST)
     public BaseResponse<PostDetailVO> getPostDetail(@RequestParam Long id) {
+        LoginUser loginUser = userService.getLoginUser();
+        log.info("查询帖子详情：postId={}, userId={}", id, loginUser == null ? null : loginUser.getUserId());
         PostDetailVO postDetailVO = postService.getPostDetail(id);
+        log.info("查询帖子详情完成：postId={}, title={}, viewCount={}",
+                postDetailVO.getId(), postDetailVO.getTitle(), postDetailVO.getViewCount());
         return ResultUtil.success(postDetailVO);
     }
 }
