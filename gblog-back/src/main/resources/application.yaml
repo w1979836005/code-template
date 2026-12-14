@@ -46,15 +46,16 @@ gblog:
     max-history: 60
 
 file:
-  static-dir: uploads
+  # 上传根目录：同样以模块目录为基准，避免在项目根启动时落到外层
+  static-dir: ${gblog.home:${user.dir}}/uploads
   # 可访问URL前缀，最终地址形如 /api/file/avatar/20261214/xxx.png
   access-prefix: /file
 
 # 日志配置（日志文件按级别分流的具体规则见 logback-spring.xml）
 logging:
   file:
-    # 日志根目录，下面会生成 default/ info/ error/ debug/ 四个子目录
-    path: logs
+    # 日志根目录：以 gblog-back 模块目录为基准（见 GblogApplication#resolveHome），下面生成 default/ info/ error/ debug/ 四个子目录
+    path: ${gblog.home:${user.dir}}/logs
   level:
     # 业务包日志级别：debug 时 debug 日志文件才有内容；改成 info 则 debug 文件为空
     com.gaoqiao.gblog: debug
