@@ -202,21 +202,56 @@
   }
 
 
-  /* ---------- 9. 登录表单 ---------- */
+  /* ---------- 9. 登录表单（login.html 独立页） ---------- */
   var authForm = document.querySelector(".auth__form");
   if (authForm) {
+    var authErr = document.getElementById("authErr");
+    var showAuthErr = function (msg) {
+      if (!authErr) return;
+      authErr.textContent = msg;
+      authErr.hidden = false;
+    };
+    authForm.addEventListener("input", function () {
+      if (authErr) authErr.hidden = true;
+    });
+
     authForm.addEventListener("submit", function (e) {
       e.preventDefault();
       var btn = authForm.querySelector("button");
       var tip = document.querySelector(".auth__tip");
-      var old = btn.textContent;
+      var accountInput = authForm.querySelector('input[name="account"]');
+      var passInput = authForm.querySelector('input[name="password"]');
+      var account = accountInput ? accountInput.value.trim() : "";
+      var pass = passInput ? passInput.value : "";
+
+      if (authErr) authErr.hidden = true;
+      if (account.toLowerCase() !== "admin" || pass !== "123456") {
+        showAuthErr("账号或密码不对。演示账号 admin / 123456。");
+        (account.toLowerCase() === "admin" && passInput ? passInput : accountInput || passInput).focus();
+        return false;
+      }
+
       btn.textContent = "登录中…";
       btn.disabled = true;
       window.setTimeout(function () {
+        /* 和弹窗登录写同一份登录态 */
+        try {
+          localStorage.setItem(
+            "gblog-user",
+            JSON.stringify({ name: account, account: account })
+          );
+        } catch (err) {}
+
+        var next = "";
+        try {
+          next = new URLSearchParams(window.location.search).get("next") || "";
+        } catch (err) {}
+        if (!next || !/^[\w.-]+\.html$/.test(next)) next = "index.html";
+
         btn.textContent = "已登录";
-        if (tip) tip.textContent = "演示页面：这里会跳回首页";
+        if (tip) tip.textContent = "登录成功，正在前往 " + next + "…";
         window.setTimeout(function () {
-          window.location.href = "index.html";
+          window.location.href = next;
         }, 700);
       }, 600);
       return false;
@@ -330,36 +365,50 @@
   /* ---------- 13. 白天 / 夜间主题 ---------- */
   (function () {
     var root = document.documentElement;
-    var btn = document.querySelector("[data-theme-toggle]");
 
+    /* 页头的图标钮 + 抽屉里的开关，统一按现在的主题上色 */
     function paint(theme) {
-      if (!btn) return;
       var dark = theme === "dark";
       var label = dark ? "\u5207\u6362\u5230\u767d\u5929\u6a21\u5f0f" : "\u5207\u6362\u5230\u591c\u95f4\u6a21\u5f0f";
-      btn.setAttribute("aria-pressed", String(dark));
-      btn.setAttribute("aria-label", label);
-      btn.setAttribute("title", label);
-      var use = btn.querySelector("use");
-      if (use) use.setAttribute("href", dark ? "#i-sun" : "#i-moon");
+      Array.prototype.forEach.call(
+        document.querySelectorAll("[data-theme-toggle]"),
+        function (btn) {
+          var isSwitch = btn.getAttribute("role") === "switch";
+          btn.setAttribute("aria-pressed", String(dark));
+          if (isSwitch) {
+            /* 开关：开=夜间，标签固定「夜间模式」 */
+            btn.setAttribute("aria-checked", String(dark));
+          } else {
+            btn.setAttribute("aria-label", label);
+            btn.setAttribute("title", label);
+          }
+          /* 开关那行图标固定月亮：文字说的是「夜间模式」，图标跟着状态换会自相矛盾 */
+          var use = btn.querySelector("use");
+          if (use && !isSwitch)
+            use.setAttribute("href", dark ? "#i-sun" : "#i-moon");
+        }
+      );
     }
 
     paint(root.getAttribute("data-theme") || "light");
 
-    if (btn) {
-      btn.addEventListener("click", function () {
-        var next =
-          root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-        root.classList.add("theme-anim");
-        root.setAttribute("data-theme", next);
-        try {
-          localStorage.setItem("gblog-theme", next);
-        } catch (e) {}
-        paint(next);
-        window.setTimeout(function () {
-          root.classList.remove("theme-anim");
-        }, 300);
-      });
-    }
+    /* 事件委托：抽屉里的切换钮是后插入的，也能直接用 */
+    document.addEventListener("click", function (e) {
+      var btn = e.target.closest ? e.target.closest("[data-theme-toggle]") : null;
+      if (!btn) return;
+      var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.classList.add("theme-anim");
+      root.setAttribute("data-theme", next);
+      try {
+        localStorage.setItem("gblog-theme", next);
+      } catch (err) {}
+      paint(next);
+      window.setTimeout(function () {
+        root.classList.remove("theme-anim");
+      }, 300);
+    });
+
+    window.gblogTheme = { paint: paint };
   })();
 
   /* ---------- 14. 全局搜索面板（Ctrl / ⌘ + K） ---------- */
@@ -658,6 +707,8 @@
   /* ---------- 15. 登录 / 注册弹窗 ---------- */
   (function () {
     var KEY = "gblog-user";
+    var DEMO_ACCOUNT = "admin";
+    var DEMO_PASS = "123456";
     var trigger = document.querySelector(".head__login");
     var modal = null;
     var hideTimer = null;
@@ -687,21 +738,39 @@
       } catch (e) {}
     }
 
+    /* 页头不再放「写文章」按钮：入口在账号头像的下拉菜单里，
+       手机 / 平板的抽屉底部也有一份（抽屉宽度由 CSS 控制）。 */
     function paintHeader() {
-      if (!trigger) return;
       var u = readUser();
-      if (u) {
-        trigger.classList.add("is-user");
-        trigger.innerHTML =
-          '<span class="avatar">' + esc((u.name || "?").slice(0, 1)) + "</span>" +
-          esc(u.name || "已登录");
-        trigger.setAttribute("aria-label", (u.name || "账号") + "，点击查看账号");
-        trigger.removeAttribute("title");
-      } else {
-        trigger.classList.remove("is-user");
-        trigger.textContent = "登录";
-        trigger.removeAttribute("aria-label");
+
+
+      if (trigger) {
+        if (u) {
+          /* 登录后只留一个圆头像（不带昵称、不带按钮外壳），点开 / 悬浮出下拉菜单 */
+          trigger.className = "head__login is-user";
+          trigger.innerHTML =
+            '<span class="avatar">' + esc((u.name || "?").slice(0, 1)) + "</span>";
+          trigger.setAttribute("aria-label", (u.name || "账号") + "，账号菜单");
+          trigger.setAttribute("aria-haspopup", "menu");
+          trigger.setAttribute(
+            "aria-expanded",
+            String(!!menu && !menu.hidden)
+          );
+          trigger.removeAttribute("title");
+        } else {
+          trigger.className = "btn btn--ghost btn--sm head__login";
+          trigger.textContent = "登录";
+          trigger.removeAttribute("aria-label");
+          trigger.removeAttribute("aria-haspopup");
+          trigger.removeAttribute("aria-expanded");
+          closeMenu();
+        }
       }
+
+      /* 通知其它脚本（写作台等）登录态变了 */
+      try {
+        window.dispatchEvent(new CustomEvent("gblog:auth", { detail: u }));
+      } catch (e) {}
     }
 
     function build() {
@@ -724,29 +793,30 @@
         '    <button class="amodal__tab" type="button" role="tab" data-mode="login" aria-selected="true">登录</button>',
         '    <button class="amodal__tab" type="button" role="tab" data-mode="signup" aria-selected="false">注册</button>',
         "  </div>",
-        '  <p class="amodal__lead">登录后可以收藏文章、订阅更新。留言不需要登录。</p>',
+        '  <p class="amodal__lead">登录后可以收藏文章、进入写作台发布文章。留言不需要登录。</p>',
         '  <form class="amodal__form" novalidate>',
         '    <label class="afield" data-only="signup" hidden>',
-        "      <span>昵称</span>",
-        '      <input name="name" type="text" autocomplete="nickname" placeholder="怎么称呼你" aria-label="昵称">',
+        "      <span>昵称（显示在文章署名与页头）</span>",
+        '      <input name="name" type="text" autocomplete="nickname" placeholder="留空就用账号名" aria-label="昵称">',
         "    </label>",
         '    <label class="afield">',
-        "      <span>邮箱</span>",
-        '      <input name="email" type="email" autocomplete="email" placeholder="you@example.com" aria-label="邮箱">',
+        "      <span>账号</span>",
+        '      <input name="account" type="text" autocomplete="username" placeholder="admin" aria-label="账号">',
         "    </label>",
         '    <label class="afield">',
         "      <span>密码</span>",
-        '      <input name="password" type="password" autocomplete="current-password" placeholder="至少 6 位" aria-label="密码">',
+        '      <input name="password" type="password" autocomplete="current-password" placeholder="123456" aria-label="密码">',
         "    </label>",
         '    <p class="amodal__err" hidden></p>',
         '    <button class="btn btn--dark" type="submit">登录</button>',
         "  </form>",
-        '  <p class="amodal__foot">演示站点，任意邮箱与密码都能通过</p>',
+        '  <p class="amodal__foot">演示账号 admin · 密码 123456</p>',
         '  <div class="amodal__account" hidden>',
         '    <div class="amodal__user">',
         '      <span class="avatar"></span>',
         "      <div><b></b><span></span></div>",
         "    </div>",
+        '    <a class="amodal__logout btn btn--dark" href="write.html">写文章</a>',
         '    <button class="amodal__logout btn btn--ghost" type="button">退出登录</button>',
         "  </div>",
         "</div>",
@@ -761,7 +831,7 @@
       el.submit = modal.querySelector('.amodal__form button[type="submit"]');
       el.account = modal.querySelector(".amodal__account");
       el.name = modal.querySelector('input[name="name"]');
-      el.email = modal.querySelector('input[name="email"]');
+      el.accountInput = modal.querySelector('input[name="account"]');
       el.pass = modal.querySelector('input[name="password"]');
       el.nameField = modal.querySelector('.afield[data-only="signup"]');
 
@@ -822,19 +892,22 @@
       hideError();
 
       var name = el.name.value.trim();
-      var email = el.email.value.trim();
+      var account = el.accountInput.value.trim();
       var pass = el.pass.value;
 
-      if (mode === "signup" && !name) {
-        fail(el.nameField, "先留个称呼，方便在文章下面署名。");
+      if (!account) {
+        fail(el.accountInput.closest(".afield"), "先填账号，演示账号是 admin。");
         return;
       }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        fail(el.email.closest(".afield"), "邮箱格式好像不太对，检查一下。");
+      if (!pass) {
+        fail(el.pass.closest(".afield"), "再填密码，演示密码是 123456。");
         return;
       }
-      if (pass.length < 6) {
-        fail(el.pass.closest(".afield"), "密码至少 6 位。");
+      if (account.toLowerCase() !== DEMO_ACCOUNT || pass !== DEMO_PASS) {
+        fail(
+          el.pass.closest(".afield"),
+          "账号或密码不对。演示账号 admin / 123456。"
+        );
         return;
       }
 
@@ -843,7 +916,7 @@
       el.submit.textContent = mode === "signup" ? "创建中…" : "登录中…";
 
       window.setTimeout(function () {
-        var u = { name: name || email.split("@")[0], email: email };
+        var u = { name: name || account, account: account };
         writeUser(u);
         paintHeader();
         showAccount(u);
@@ -862,9 +935,9 @@
       var av = el.account.querySelector(".avatar");
       var nm = el.account.querySelector("b");
       var ml = el.account.querySelector(".amodal__user div span");
-      av.textContent = (u.name || "?").slice(0, 1);
-      nm.textContent = u.name;
-      ml.textContent = u.email;
+      av.textContent = (u.name || u.account || "?").slice(0, 1);
+      nm.textContent = u.name || u.account || "已登录";
+      ml.textContent = "@" + (u.account || u.email || "admin");
     }
 
     function showForm() {
@@ -899,7 +972,7 @@
         modal.classList.add("is-open");
       });
 
-      var first = u ? modal.querySelector(".amodal__logout") : el.email;
+      var first = u ? modal.querySelector(".amodal__logout") : el.accountInput;
       if (first) first.focus();
     }
 
@@ -929,9 +1002,123 @@
       close();
     });
 
-    paintHeader();
+    /* ---------- 账号下拉菜单：悬浮或点击头像展开 ---------- */
+    var menu = null;
+    var hoverOut = 0;
 
-    window.gblogAuth = { open: open, close: close, user: readUser };
+    function menuHost() {
+      /* 普通页面挂在页头动作区；沉浸式写作台挂在它自己的顶栏 */
+      return document.querySelector(".head__actions") || document.querySelector(".wr-top__acts");
+    }
+
+    function buildMenu() {
+      var acts = menuHost();
+      if (!acts) return null;
+      if (menu) return menu;
+      menu = document.createElement("div");
+      menu.className = "usermenu";
+      menu.hidden = true;
+      menu.setAttribute("role", "menu");
+      menu.innerHTML = [
+        '<div class="usermenu__who">',
+        '  <span class="avatar"></span>',
+        "  <div><b></b><span></span></div>",
+        "</div>",
+        '<a class="usermenu__item" role="menuitem" href="write.html">',
+        '  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5 20H21"/><path d="M16.6 3.6a2.1 2.1 0 0 1 3 3L7.4 18.8 3 20l1.2-4.4z"/></svg>写文章',
+        "</a>",
+        '<button class="usermenu__item" role="menuitem" type="button" data-usermenu-out>',
+        '  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.4 4.8H6.8a1 1 0 0 0-1 1v12.4a1 1 0 0 0 1 1h7.6"/><path d="M15.2 8.4 18.8 12l-3.6 3.6"/><path d="M18.6 12H9.8"/></svg>退出登录',
+        "</button>",
+      ].join("\n");
+      acts.appendChild(menu);
+
+      menu.querySelector("[data-usermenu-out]").addEventListener("click", function () {
+        writeUser(null);
+        paintHeader();
+        closeMenu();
+      });
+
+      /* 鼠标进到面板里就别收，移出去再稍后收起 */
+      menu.addEventListener("mouseenter", function () {
+        window.clearTimeout(hoverOut);
+      });
+      menu.addEventListener("mouseleave", function () {
+        scheduleClose();
+      });
+      document.addEventListener("click", function (e) {
+        if (menu.hidden) return;
+        if (menu.contains(e.target) || (trigger && trigger.contains(e.target))) return;
+        closeMenu();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (menu.hidden || e.key.toLowerCase() !== "escape") return;
+        closeMenu();
+      });
+
+      return menu;
+    }
+
+    function paintMenu(u) {
+      var m = buildMenu();
+      if (!m) return;
+      m.querySelector(".avatar").textContent = (u.name || "?").slice(0, 1);
+      m.querySelector("b").textContent = u.name || "已登录";
+      m.querySelector(".usermenu__who div span").textContent =
+        "@" + (u.account || u.email || "admin");
+    }
+
+    function openMenu() {
+      var m = buildMenu();
+      if (!m) return;
+      paintMenu(readUser() || {});
+      m.hidden = false;
+      if (trigger) trigger.setAttribute("aria-expanded", "true");
+    }
+
+    function closeMenu() {
+      if (menu) menu.hidden = true;
+      if (trigger) trigger.setAttribute("aria-expanded", "false");
+    }
+
+    if (trigger) {
+      trigger.addEventListener("click", function (e) {
+        /* 未登录时交回全局的登录弹窗拦截 */
+        if (!readUser()) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (menu && !menu.hidden) closeMenu();
+        else openMenu();
+      });
+    }
+
+    if (trigger) {
+      /* 鼠标停在头像上就展开，移开（且没进菜单）稍后收起 */
+      trigger.addEventListener("mouseenter", function () {
+        if (!readUser()) return;
+        window.clearTimeout(hoverOut);
+        if (!menu || menu.hidden) openMenu();
+      });
+      trigger.addEventListener("mouseleave", function () {
+        scheduleClose();
+      });
+    }
+
+    function scheduleClose() {
+      window.clearTimeout(hoverOut);
+      hoverOut = window.setTimeout(function () {
+        if (menu && !menu.hidden) closeMenu();
+      }, 220);
+    }
+
+    paintHeader();
+    /* 退出登录也走同一个入口，页头头像、抽屉、写作台都能用 */
+    function logout() {
+      writeUser(null);
+      paintHeader();
+    }
+
+    window.gblogAuth = { open: open, close: close, user: readUser, logout: logout };
   })();
 
   /* ---------- 16. 手机端汉堡导航 ---------- */
@@ -1000,8 +1187,21 @@
         links +
         "</nav>" +
         '<div class="drawer__foot">' +
+        '<div class="drawer__me" hidden>' +
+        '<span class="avatar"></span>' +
+        '<div class="drawer__me-txt"><b></b><span class="drawer__me-handle"></span></div>' +
+        "</div>" +
+        '<div class="drawer__acts" hidden>' +
+        '<a class="drawer__write" href="write.html">写文章</a>' +
+        '<button class="drawer__logout" type="button">退出登录</button>' +
+        "</div>" +
         '<button class="drawer__auth" type="button">登录 / 注册</button>' +
-        '<p>慢一点写，慢一点读。</p>' +
+        '<button class="drawer__theme" type="button" data-theme-toggle role="switch" aria-checked="false" aria-label="夜间模式">' +
+        '<svg class="i" aria-hidden="true"><use href="#i-moon"/></svg>' +
+        "<span>夜间模式</span>" +
+        '<span class="switch" aria-hidden="true"></span>' +
+        "</button>" +
+        "<p>慢一点写，慢一点读。</p>" +
         "</div>" +
         "</div>";
 
@@ -1022,17 +1222,56 @@
           if (window.gblogAuth) window.gblogAuth.open();
         }, 220);
       });
+      drawer.querySelector(".drawer__logout").addEventListener("click", function () {
+        if (window.gblogAuth && window.gblogAuth.logout) window.gblogAuth.logout();
+        syncAuth();
+        toastInDrawer("已退出登录");
+      });
       drawer.addEventListener("click", function (e) {
         if (e.target.closest("a")) close();
       });
     }
 
+    /* 抽屉里的小提示（退出登录后给个反馈） */
+    function toastInDrawer(text) {
+      var p = drawer.querySelector(".drawer__foot p");
+      if (!p) return;
+      p.textContent = text;
+      window.setTimeout(function () {
+        p.textContent = "慢一点写，慢一点读。";
+      }, 1800);
+    }
+
     function syncAuth() {
-      var btn = drawer.querySelector(".drawer__auth");
-      if (!btn) return;
+      if (!drawer) return;
       var u =
         window.gblogAuth && window.gblogAuth.user ? window.gblogAuth.user() : null;
-      btn.textContent = u ? u.name + " · 账号" : "登录 / 注册";
+
+      /* 底部：登录后是一张用户胶囊 + 写文章 + 退出登录；未登录只留登录按钮 */
+      var me = drawer.querySelector(".drawer__me");
+      if (me) {
+        me.hidden = !u;
+        if (u) {
+          var name = u.name || u.account || "已登录";
+          me.querySelector(".avatar").textContent = name.slice(0, 1);
+          me.querySelector("b").textContent = name;
+          me.querySelector(".drawer__me-handle").textContent =
+            "@" + (u.account || u.email || "admin");
+        }
+      }
+
+      /* 写文章 + 退出登录并排成一组；未登录时整组收起，只留登录按钮 */
+      var acts = drawer.querySelector(".drawer__acts");
+      if (acts) acts.hidden = !u;
+      var auth = drawer.querySelector(".drawer__auth");
+      if (auth) auth.hidden = !!u;
+
+      /* 抽屉是后建的，把主题按钮按当前主题刷一遍 */
+      if (window.gblogTheme) {
+        window.gblogTheme.paint(
+          document.documentElement.getAttribute("data-theme") || "light"
+        );
+      }
     }
 
     function open() {

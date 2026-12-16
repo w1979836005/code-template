@@ -90,17 +90,18 @@ try {
         <span class="logo__name">gblog</span>
       </a>
       <h1>登录</h1>
-      <p class="auth__sub">登录后可以收藏文章、订阅更新。留言不需要登录。</p>
+      <p class="auth__sub">登录后可以收藏文章、进入写作台发布文章。留言不需要登录。</p>
       <form class="auth__form" novalidate>
-        <label><span>邮箱</span><input type="email" placeholder="you@example.com" aria-label="邮箱"></label>
-        <label><span>密码</span><input type="password" placeholder="至少 8 位" aria-label="密码"></label>
+        <label><span>账号</span><input name="account" type="text" autocomplete="username" placeholder="admin" aria-label="账号"></label>
+        <label><span>密码</span><input name="password" type="password" autocomplete="current-password" placeholder="123456" aria-label="密码"></label>
+        <p class="amodal__err" id="authErr" hidden></p>
         <button class="btn btn--dark" type="submit">登录</button>
       </form>
       <div class="auth__alt">
-        还没有账号？<a href="login.html">注册一个</a>
-        <span class="dot">·</span><a href="login.html">忘记密码</a>
+        <a href="write.html">去写作台</a>
+        <span class="dot">·</span><a href="index.html">先随便看看</a>
       </div>
-      <div class="auth__tip">演示页面，任意内容都可以通过</div>
+      <div class="auth__tip">演示账号 admin · 密码 123456</div>
     </div>
   </div>
 </main>

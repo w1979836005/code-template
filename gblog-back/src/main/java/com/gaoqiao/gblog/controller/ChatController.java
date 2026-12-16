@@ -1,3 +1,8 @@
+/*
+ * 【AI 功能已临时注释】需要用 langchain4j 时再还原：
+ * 1) 取消 application.yaml 里 langchain4j 配置块的注释，并设置环境变量 TOKENHUB_API_KEY；
+ * 2) 取消本文件和 Assistant.java 的注释。
+ *
 package com.gaoqiao.gblog.controller;
 
 import com.gaoqiao.gblog.ai.service.Assistant;
@@ -28,3 +33,4 @@ public class ChatController {
         return ResultUtil.success(assistant.chat(message));
     }
 }
+*/

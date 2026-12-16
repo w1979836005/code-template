@@ -14,7 +14,7 @@ spring:
   # 数据库配置
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://127.0.0.1:3306/gblog?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true&zeroDateTimeBehavior=convertToNull
+    url: jdbc:mysql://59.110.237.226:13306/gblog?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true&zeroDateTimeBehavior=convertToNull
     username: root
     password: 123456
   # 文件上传限制
@@ -64,12 +64,13 @@ logging:
     com.gaoqiao.gblog: debug
 
 
-# langchain4j
-langchain4j:
-  open-ai:
-    chat-model:
-      base-url: https://tokenhub.landicorp.com/v1
-      api-key: ${TOKENHUB_API_KEY}
-      model-name: deepseek-v4.1-flash-1214
-      log-requests: true
-      log-responses: true
+# langchain4j 配置（暂时注释掉，不用 AI 就不会去解析 ${TOKENHUB_API_KEY}）
+# 重新启用：取消下面整段注释 + 设置环境变量 TOKENHUB_API_KEY + 取消 ChatController.java / Assistant.java 的注释
+# langchain4j:
+#   open-ai:
+#     chat-model:
+#       base-url: https://tokenhub.landicorp.com/v1
+#       api-key: ${TOKENHUB_API_KEY}
+#       model-name: deepseek-v4.1-flash-1214
+#       log-requests: true
+#       log-responses: true

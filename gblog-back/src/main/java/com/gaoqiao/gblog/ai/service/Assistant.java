@@ -1,3 +1,6 @@
+/*
+ * 【AI 功能已临时注释】需要用 langchain4j 时再还原（见 ChatController.java 顶部说明）。
+ *
 package com.gaoqiao.gblog.ai.service;
 
 import dev.langchain4j.service.SystemMessage;
@@ -8,3 +11,4 @@ public interface Assistant {
     @SystemMessage("You are a polite assistant")
     String chat(String message);
 }
+*/

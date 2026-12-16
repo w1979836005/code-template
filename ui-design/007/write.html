@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>
+try {
+  var t = localStorage.getItem("gblog-theme");
+  if (t !== "light" && t !== "dark") {
+    t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  document.documentElement.setAttribute("data-theme", t);
+} catch (e) {}
+</script>
+<title>写文章 · gblog</title>
+<meta name="description" content="gblog 写作台：沉浸式写作，Markdown 实时渲染、自动保存、一键发布。">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="write.css">
+</head>
+<body data-page="write" class="page-write">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4.5 12h14"/><path d="M13 6.5l5.5 5.5L13 17.5"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12.5 20H21"/><path d="M16.6 3.6a2.1 2.1 0 0 1 3 3L7.4 18.8 3 20l1.2-4.4z"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.4 14.4A8.4 8.4 0 0 1 9.6 3.6a8.6 8.6 0 1 0 10.8 10.8z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.1"/><path d="M12 19.3v2.1"/><path d="M2.6 12h2.1"/><path d="M19.3 12h2.1"/><path d="M5.4 5.4l1.5 1.5"/><path d="M17.1 17.1l1.5 1.5"/><path d="M18.6 5.4l-1.5 1.5"/><path d="M6.9 17.1l-1.5 1.5"/></symbol>
+    <symbol id="i-caret" viewBox="0 0 24 24"><path d="M6.6 9.4 12 14.8l5.4-5.4"/></symbol>
+    <symbol id="i-md-bold" viewBox="0 0 24 24"><path d="M7 5.2h5.4a3.4 3.4 0 0 1 0 6.8H7z"/><path d="M7 12h6a3.4 3.4 0 0 1 0 6.8H7z"/></symbol>
+    <symbol id="i-md-italic" viewBox="0 0 24 24"><path d="M10.2 5.4h6"/><path d="M7.8 18.6h6"/><path d="M14 5.4 10 18.6"/></symbol>
+    <symbol id="i-md-strike" viewBox="0 0 24 24"><path d="M4.6 12h14.8"/><path d="M15.6 8.8c-.5-1.7-3-2.4-4.7-1.7-1.6.7-1.9 2.4-.5 3.2 1.3.7 3.3.8 4.2 1.7"/><path d="M15.4 14.4c.7 1.5-.2 2.9-1.7 3.5-1.9.7-4.2 0-5-1.7"/></symbol>
+    <symbol id="i-md-quote" viewBox="0 0 24 24"><path d="M4.6 6.4v11.2"/><path d="M9.2 8.4h10.4"/><path d="M9.2 12h7.4"/><path d="M9.2 15.6h10.4"/></symbol>
+    <symbol id="i-md-code" viewBox="0 0 24 24"><path d="M9.4 8.2 5.4 12l4 3.8"/><path d="M14.6 8.2 18.6 12l-4 3.8"/></symbol>
+    <symbol id="i-md-codeblock" viewBox="0 0 24 24"><rect x="3.6" y="4.6" width="16.8" height="14.8" rx="2.6"/><path d="M9.8 10.4 7.6 12.2l2.2 1.8"/><path d="M14.2 10.4l2.2 1.8-2.2 1.8"/></symbol>
+    <symbol id="i-md-ul" viewBox="0 0 24 24"><path d="M4.6 7.6h.2"/><path d="M4.6 12h.2"/><path d="M4.6 16.4h.2"/><path d="M9.2 7.6h10.2"/><path d="M9.2 12h10.2"/><path d="M9.2 16.4h10.2"/></symbol>
+    <symbol id="i-md-ol" viewBox="0 0 24 24"><path d="M3.4 6.2 4.8 5.6v4.4"/><path d="M3.6 14.2c.4-.7 1.8-.8 2.2-.1.4.6 0 1.2-.6 1.8l-1.6 1.7h2.4"/><path d="M9.4 7.6h10"/><path d="M9.4 16.4h10"/></symbol>
+    <symbol id="i-md-task" viewBox="0 0 24 24"><rect x="3.4" y="4.8" width="6.2" height="6.2" rx="1.5"/><path d="M5.2 7.9l1.4 1.4 2.2-2.6"/><path d="M12.8 7.9h7.6"/><path d="M12.8 16.3h7.6"/><rect x="3.4" y="13.2" width="6.2" height="6.2" rx="1.5"/></symbol>
+    <symbol id="i-md-link" viewBox="0 0 24 24"><path d="M10.6 13.6a3.6 3.6 0 0 0 5 0l2.8-2.8a3.6 3.6 0 0 0-5-5l-1.2 1.2"/><path d="M13.4 10.4a3.6 3.6 0 0 0-5 0l-2.8 2.8a3.6 3.6 0 0 0 5 5l1.2-1.2"/></symbol>
+    <symbol id="i-md-image" viewBox="0 0 24 24"><rect x="3.6" y="5" width="16.8" height="14" rx="2.4"/><circle cx="9" cy="10.2" r="1.5"/><path d="M4.8 16.8l4-3.8 3 2.6 2.6-2.2 4.6 4"/></symbol>
+    <symbol id="i-md-table" viewBox="0 0 24 24"><rect x="3.6" y="4.8" width="16.8" height="14.4" rx="2.2"/><path d="M3.6 9.6h16.8"/><path d="M3.6 14.4h16.8"/><path d="M9.6 4.8v14.4"/></symbol>
+    <symbol id="i-md-hr" viewBox="0 0 24 24"><path d="M4.2 12h4.2"/><path d="M9.9 12h4.2"/><path d="M15.6 12h4.2"/></symbol>
+  </defs>
+</svg>
+
+<main class="wr">
+
+  <!-- ---------- 未登录：登录门 ---------- -->
+  <section class="wr-gate-wrap" id="wrGate">
+    <a class="logo wr-gate__logo" href="index.html">
+      <svg class="logo__mark" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 1.6l2.5 7.9 7.9 2.5-7.9 2.5L12 22.4l-2.5-7.9L1.6 12l7.9-2.5z" fill="#18181a"/>
+        <circle cx="12" cy="12" r="2.6" fill="#fff" opacity=".9"/>
+      </svg>
+      <span class="logo__name">gblog</span>
+    </a>
+
+    <div class="card wr-gate">
+      <span class="wr-gate__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><use href="#i-pen"/></svg>
+      </span>
+      <h1>登录后开始写文章</h1>
+      <p>写作台是沉浸式的：只有一个编辑区，Markdown 边写边渲染，内容自动保存。</p>
+      <button class="btn btn--dark" type="button" id="wrLogin">登录 / 注册</button>
+      <span class="wr-gate__tip">演示账号 admin · 密码 123456</span>
+    </div>
+
+    <a class="wr-gate__back" href="index.html">
+      <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg>返回首页
+    </a>
+  </section>
+
+  <!-- ---------- 沉浸式写作台：没有站点页头 / 页脚 ---------- -->
+  <section class="wr-desk" id="wrDesk" hidden>
+
+    <!-- 没有顶栏：上来就是编辑区 -->
+    <div class="wr-body">
+      <div class="wr-grid">
+
+        <!-- 编辑器：工具条 + 单一编辑/预览区 -->
+        <div class="card wr-main">
+          <div class="wr-tools" role="toolbar" aria-label="Markdown 工具条" id="wrTools">
+            <div class="wr-hsel">
+              <button class="wr-tool wr-hbtn" type="button" id="wrHeading" aria-haspopup="menu" aria-expanded="false" aria-controls="wrHeadingMenu" title="段落样式（H1–H6）" aria-label="段落样式">
+                <span class="wr-hbtn__t" id="wrHeadingLabel">正文</span>
+                <svg class="i wr-hbtn__c" aria-hidden="true"><use href="#i-caret"/></svg>
+              </button>
+              <ul class="wr-hmenu" id="wrHeadingMenu" role="menu" aria-label="段落样式" hidden>
+                <li><button class="wr-hitem" type="button" role="menuitemradio" aria-checked="true" data-heading="p"><span class="k">正文</span><span class="t">普通段落</span></button></li>
+                <li><button class="wr-hitem" type="button" role="menuitemradio" aria-checked="false" data-heading="h1"><span class="k">H1</span><span class="t">一级标题</span></button></li>
+                <li><button class="wr-hitem" type="button" role="menuitemradio" aria-checked="false" data-heading="h2"><span class="k">H2</span><span class="t">二级标题</span></button></li>
+                <li><button class="wr-hitem" type="button" role="menuitemradio" aria-checked="false" data-heading="h3"><span class="k">H3</span><span class="t">三级标题</span></button></li>
+                <li><button class="wr-hitem" type="button" role="menuitemradio" aria-checked="false" data-heading="h4"><span class="k">H4</span><span class="t">四级标题</span></button></li>
+                <li><button class="wr-hitem" type="button" role="menuitemradio" aria-checked="false" data-heading="h5"><span class="k">H5</span><span class="t">五级标题</span></button></li>
+                <li><button class="wr-hitem" type="button" role="menuitemradio" aria-checked="false" data-heading="h6"><span class="k">H6</span><span class="t">六级标题</span></button></li>
+              </ul>
+            </div>
+            <span class="wr-tool--sep"></span>
+            <button class="wr-tool" type="button" data-md="bold" title="粗体（Ctrl + B）" aria-label="粗体"><svg class="i" aria-hidden="true"><use href="#i-md-bold"/></svg></button>
+            <button class="wr-tool" type="button" data-md="italic" title="斜体（Ctrl + I）" aria-label="斜体"><svg class="i" aria-hidden="true"><use href="#i-md-italic"/></svg></button>
+            <button class="wr-tool" type="button" data-md="del" title="删除线" aria-label="删除线"><svg class="i" aria-hidden="true"><use href="#i-md-strike"/></svg></button>
+            <span class="wr-tool--sep"></span>
+            <button class="wr-tool" type="button" data-md="quote" title="引用" aria-label="引用"><svg class="i" aria-hidden="true"><use href="#i-md-quote"/></svg></button>
+            <button class="wr-tool" type="button" data-md="code" title="行内代码" aria-label="行内代码"><svg class="i" aria-hidden="true"><use href="#i-md-code"/></svg></button>
+            <button class="wr-tool" type="button" data-md="codeblock" title="代码块" aria-label="代码块"><svg class="i" aria-hidden="true"><use href="#i-md-codeblock"/></svg></button>
+            <span class="wr-tool--sep"></span>
+            <button class="wr-tool" type="button" data-md="ul" title="无序列表" aria-label="无序列表"><svg class="i" aria-hidden="true"><use href="#i-md-ul"/></svg></button>
+            <button class="wr-tool" type="button" data-md="ol" title="有序列表" aria-label="有序列表"><svg class="i" aria-hidden="true"><use href="#i-md-ol"/></svg></button>
+            <button class="wr-tool" type="button" data-md="task" title="任务列表" aria-label="任务列表"><svg class="i" aria-hidden="true"><use href="#i-md-task"/></svg></button>
+            <span class="wr-tool--sep"></span>
+            <button class="wr-tool" type="button" data-md="link" title="链接" aria-label="链接"><svg class="i" aria-hidden="true"><use href="#i-md-link"/></svg></button>
+            <button class="wr-tool" type="button" data-md="image" title="图片" aria-label="图片"><svg class="i" aria-hidden="true"><use href="#i-md-image"/></svg></button>
+            <button class="wr-tool" type="button" data-md="table" title="表格" aria-label="表格"><svg class="i" aria-hidden="true"><use href="#i-md-table"/></svg></button>
+            <button class="wr-tool" type="button" data-md="hr" title="分割线" aria-label="分割线"><svg class="i" aria-hidden="true"><use href="#i-md-hr"/></svg></button>
+          </div>
+
+          <div class="wr-editor prose" id="wrEditor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="正文，支持 Markdown" spellcheck="false" data-placeholder="直接写就行：# 标题、- 列表、**加粗**、``` 代码块 ``` 都会边写边渲染"></div>
+
+          <div class="wr-foot">
+            <span class="wr-state" id="wrState">草稿 · 尚未保存</span>
+            <span id="wrStats">0 字 · 0 行 · 0 个标题</span>
+            <span class="wr-foot__right">
+              <button class="wr-link" type="button" id="wrCopyHtml">复制 HTML</button>
+              <button class="wr-link" type="button" id="wrCopyMd">复制 Markdown</button>
+              <button class="wr-link" type="button" id="wrDownload">下载 .md</button>
+            </span>
+          </div>
+        </div>
+
+        <!-- 发布设置 -->
+        <aside class="wr-side">
+          <section class="card wr-panel" aria-label="发布设置">
+            <div class="wr-panel__head"><h3>发布设置</h3></div>
+
+            <label class="wr-field">
+              <span>标题</span>
+              <input id="wrTitle" type="text" maxlength="80" placeholder="给文章起个标题" autocomplete="off">
+            </label>
+
+            <label class="wr-field">
+              <span>分类</span>
+              <select id="wrCat">
+                <option value="设计系统">设计系统</option>
+                <option value="前端工程">前端工程</option>
+                <option value="阅读体验">阅读体验</option>
+                <option value="随笔">随笔</option>
+                <option value="工具">工具</option>
+              </select>
+            </label>
+
+            <label class="wr-field">
+              <span>标签（回车添加，最多 5 个）</span>
+              <input id="wrTagInput" type="text" maxlength="16" placeholder="CSS、排版、设计系统…" autocomplete="off">
+            </label>
+            <div class="wr-tags" id="wrTags"></div>
+
+            <label class="wr-field">
+              <span>摘要</span>
+              <textarea id="wrSummary" rows="3" placeholder="一两句话说明这篇写了什么。留空会自动截取正文开头。"></textarea>
+            </label>
+
+            <div class="wr-field">
+              <span>封面</span>
+              <div class="wr-covers" id="wrCovers" role="group" aria-label="封面配色">
+                <button class="wr-cover cover cv-a" type="button" data-cover="cv-a" aria-pressed="true" aria-label="封面 A"></button>
+                <button class="wr-cover cover cv-b" type="button" data-cover="cv-b" aria-pressed="false" aria-label="封面 B"></button>
+                <button class="wr-cover cover cv-c" type="button" data-cover="cv-c" aria-pressed="false" aria-label="封面 C"></button>
+                <button class="wr-cover cover cv-d" type="button" data-cover="cv-d" aria-pressed="false" aria-label="封面 D"></button>
+                <button class="wr-cover cover cv-e" type="button" data-cover="cv-e" aria-pressed="false" aria-label="封面 E"></button>
+                <button class="wr-cover cover cv-f" type="button" data-cover="cv-f" aria-pressed="false" aria-label="封面 F"></button>
+              </div>
+            </div>
+
+            <label class="wr-check">
+              <input type="checkbox" id="wrPrivate">
+              <span>仅自己可见</span>
+            </label>
+
+            <button class="btn btn--dark wr-publish" type="button" id="wrPublish">发布</button>
+          </section>
+
+          <section class="card wr-panel" aria-label="草稿箱">
+            <div class="wr-panel__head">
+              <h3>草稿箱</h3>
+              <span class="n" id="wrDraftN"></span>
+              <button class="wr-link" type="button" id="wrNew">新建</button>
+            </div>
+            <ul class="wr-drafts" id="wrDrafts"></ul>
+          </section>
+
+          <a class="wr-back" href="index.html">
+            <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg>返回首页
+          </a>
+        </aside>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ 发布弹窗 ============ -->
+<div class="amodal" id="wrModal" hidden>
+  <div class="amodal__panel wr-modal" role="dialog" aria-modal="true" aria-label="发布文章">
+    <button class="amodal__close" type="button" id="wrModalClose" aria-label="关闭">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>
+    </button>
+
+    <!-- 确认 -->
+    <div id="wrPubConfirm">
+      <h3>确认发布</h3>
+      <p class="wr-modal__lead">发布后会出现在「全部文章」与归档里，之后的修改可以再重新发布。</p>
+      <div class="wr-pubcard">
+        <div class="wr-pubcard__cover cover cv-a" id="wrPubCover"></div>
+        <div class="wr-pubcard__body">
+          <b id="wrPubTitle">未命名文章</b>
+          <p id="wrPubSummary"></p>
+          <div class="wr-pubcard__meta" id="wrPubMeta"></div>
+        </div>
+      </div>
+      <div class="wr-modal__acts">
+        <button class="btn btn--ghost" type="button" id="wrPubCancel">再改改</button>
+        <button class="btn btn--dark" type="button" id="wrPubGo">确认发布</button>
+      </div>
+    </div>
+
+    <!-- 发布中 -->
+    <div class="wr-busy" id="wrPubBusy" hidden>
+      <div class="wr-busy__bar"><div class="wr-busy__fill" id="wrPubFill"></div></div>
+      <p id="wrPubStep">正在编译正文…</p>
+    </div>
+
+    <!-- 完成 -->
+    <div class="wr-done" id="wrPubDone" hidden>
+      <span class="wr-done__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M5 12.6l4.4 4.4L19 7.4"/></svg>
+      </span>
+      <b>已经发布</b>
+      <p id="wrDoneText">文章已收录进归档。要不要去看看它的样子？</p>
+      <div class="wr-modal__acts">
+        <button class="btn btn--ghost" type="button" id="wrPubAgain">再写一篇</button>
+        <a class="btn btn--dark" id="wrPubView" href="post.html">查看文章</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="wr-toast" id="wrToast" role="status" aria-live="polite"></div>
+
+<script src="md-core.js"></script>
+<script src="script.js"></script>
+<script src="write.js"></script>
+</body>
+</html>
