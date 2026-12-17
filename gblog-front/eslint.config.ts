@@ -19,6 +19,13 @@ export default defineConfigWithVueTs(
 
   ...pluginVue.configs['flat/essential'],
   vueTsConfigs.recommended,
+  // 首页侧栏的两个区块沿用 007 设计稿的命名（Category / Tag），允许单词组件名
+  {
+    name: 'app/component-names',
+    rules: {
+      'vue/multi-word-component-names': ['error', { ignores: ['Category', 'Tag'] }],
+    },
+  },
 
   ...pluginOxlint.buildFromOxlintConfigFile('.oxlintrc.json'),
 
