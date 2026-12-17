@@ -14,8 +14,8 @@
     });
   });
 
-  /* ---------- 2. 收藏按钮 ---------- */
-  document.querySelectorAll('.post__save, .article__actions button[aria-pressed]').forEach(function (btn) {
+  /* ---------- 2. 收藏按钮（仅文章详情页） ---------- */
+  document.querySelectorAll('.article__actions button[aria-pressed]').forEach(function (btn) {
     btn.addEventListener("click", function () {
       var on = btn.getAttribute("aria-pressed") === "true";
       btn.setAttribute("aria-pressed", String(!on));

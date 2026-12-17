@@ -789,6 +789,7 @@ p {
 
 .post__meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   font-size: 13.5px;
@@ -797,6 +798,23 @@ p {
 
 .post__meta .dot {
   color: var(--ink-4);
+}
+
+/* 列表卡片里的文章标签：跟在分类与日期后面，轻量文字链，支持多个 */
+.post__tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.post__tag {
+  color: var(--ink-4);
+  transition: color 0.16s var(--ease);
+}
+
+.post__tag:hover {
+  color: var(--brand-ink);
 }
 
 .post__title {
@@ -848,33 +866,6 @@ p {
 .post__stat svg {
   width: 14px;
   height: 14px;
-}
-
-.post__save {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 26px;
-  padding: 0 10px;
-  border-radius: var(--r-ctl);
-  font-size: 14px;
-  color: var(--ink-3);
-  border: 1px solid var(--line);
-  transition: color 0.16s var(--ease), border-color 0.16s var(--ease),
-    background 0.16s var(--ease);
-}
-
-.post__save:hover {
-  color: var(--ink);
-  border-color: var(--line-2);
-  background: var(--surface-2);
-}
-
-.post__save[aria-pressed="true"] {
-  color: var(--brand);
-  border-color: var(--brand-line);
-  background: var(--brand-soft);
 }
 
 .post__thumb {
@@ -1336,9 +1327,6 @@ p {
   }
   .post__desc {
     -webkit-line-clamp: 2;
-  }
-  .post__save {
-    display: none;
   }
   .nav {
     display: none;
@@ -3396,11 +3384,6 @@ mark {
 .pager button {
   min-width: 33px;
   height: 33px;
-}
-
-.post__save {
-  height: 29px;
-  padding: 0 11px;
 }
 
 .rank__no {

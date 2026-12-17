@@ -207,3 +207,138 @@ file:
 - 所有状态值必须通过枚举/常量引用，禁止在代码里出现魔法数字。
 - 不要修改 user 表及其相关代码。
 - 每完成一项，列出改动文件清单和改动摘要。
+
+
+
+# 调整
+
+1. 首页前端post列表的收藏按钮去掉
+2. 前端ui展示现在还有一个问题，就是文章标签在post列表，以及post详情都没有展示，也需要展示，一个文章可以有多个文章标签
+3. 说说也要去掉收藏按钮
+
+# 数据库表设计
+
+user：
+- 增加 tags 单字段存json多个标签
+- 全部的标签存放在一个json文件中
+
+category(分类表)：
+
+id
+name
+description
+sort_order  '排序值，越小越靠前'
+status 状态：1启用，0禁用
+create_time
+update_time
+is_delete
+
+
+post:
+- 增加 category_id 字段
+
+
+tag(文章标签表):
+
+id
+name
+status 状态：1启用，0禁用
+create_time
+update_time
+is_delete
+
+
+post_tag （post tag关联表）
+
+post_id
+tag_id
+create_time
+
+
+moment（说说表）
+
+id
+user_id
+content
+images 图片数组
+`visibility` TINYINT NOT NULL DEFAULT 1 COMMENT '可见性：1公开，2仅自己',
+`status` TINYINT NOT NULL DEFAULT 1 COMMENT '状态：1正常，0隐藏/审核中',
+create_time
+update_time
+is_delete
+
+
+guestbook_message(留言表)
+
+`id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '留言ID',
+`user_id` BIGINT UNSIGNED DEFAULT NULL COMMENT '登录用户ID，匿名留言为NULL',
+`nickname` VARCHAR(50) NOT NULL COMMENT '留言者昵称，匿名必填',
+`email` VARCHAR(100) DEFAULT NULL COMMENT '邮箱，可选，不公开',
+`content` VARCHAR(1000) NOT NULL COMMENT '留言内容',
+`ip` VARCHAR(45) DEFAULT NULL COMMENT '留言IP，兼容IPv6',
+`status` TINYINT NOT NULL DEFAULT 0 COMMENT '状态：0待审核，1已通过，2已拒绝，3已隐藏',
+create_time
+update_time
+is_delete
+
+
+post_comment:(帖子评论)
+
+id
+post_id
+user_id
+content
+`parent_id` BIGINT UNSIGNED DEFAULT NULL COMMENT '父评论ID，NULL为顶级评论',
+root_id
+reply_to_user_id
+status '状态：1正常，0隐藏'  DEFAULT 1
+ip
+create_time
+update_time
+is_delete
+
+
+moment_comment:(说说评论)
+
+id
+moment_id
+user_id
+content
+parent_id
+root_id
+reply_to_user_id
+status  '状态：1正常，0隐藏' DEFAULT 1
+create_time
+update_time
+is_delete
+
+
+guestbook_reply（留言回复表）
+
+id
+message_id
+user_id
+content
+parent_id
+root_id
+`reply_to_user_id` BIGINT UNSIGNED DEFAULT NULL COMMENT '回复哪个用户',
+`status` TINYINT NOT NULL DEFAULT 0 COMMENT '状态：0待审核，1已通过，2已拒绝，3已隐藏',
+ip
+create_time
+update_time
+is_delete
+
+friend_link(友链表)
+
+id
+name
+url
+description
+email
+`sort_order` INT NOT NULL DEFAULT 0 COMMENT '排序值，越小越靠前',
+`status` TINYINT NOT NULL DEFAULT 0 COMMENT '状态：0待审核，1已通过，2已拒绝，3已隐藏',
+`is_online` TINYINT DEFAULT NULL COMMENT '站点是否可访问：1正常，0失效，NULL未检测',
+
+create_time
+update_time
+is_delete
