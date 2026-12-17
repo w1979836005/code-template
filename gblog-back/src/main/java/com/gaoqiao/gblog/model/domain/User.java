@@ -41,6 +41,11 @@ public class User {
     private String profile;
 
     /**
+     * 用户标签，JSON 数组，如 ["Java","前端"]
+     */
+    private String tags;
+
+    /**
      * 登录账号
      */
     private String userAccount;
