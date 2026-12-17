@@ -123,6 +123,10 @@ function onScroll() {
 /* ---- 顶部搜索：007 跳到 search.html，这里跳 /search?q= ---- */
 const keyword = ref('')
 
+/* 搜索框右侧的快捷键提示（007 的 script.js 按平台注入 ⌘K / Ctrl K） */
+const isMac = /Mac|iPhone|iPad|iPod/.test(navigator.platform || '')
+const combo = isMac ? '⌘K' : 'Ctrl K'
+
 function onSearch() {
   const q = keyword.value.trim()
   if (!q) return
@@ -143,7 +147,9 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div id="globalHeader">
+  <!-- contents：本层不生成盒子，页面头部的 <header> 直接成为外层 flex 容器的子项，
+       这样它的 sticky 包含块是整页高度，滚很远也能吸住（不会跟着滚走） -->
+  <div id="globalHeader" class="contents">
     <!-- 顶部公告条（≤560 整条隐藏） -->
     <div class="notice-bar max-[560px]:hidden">
       <div
@@ -219,6 +225,11 @@ onBeforeUnmount(() => {
             aria-label="搜索文章"
             class="min-w-0 flex-1 border-0 bg-transparent text-[15px] outline-0 placeholder:text-ink-3"
           />
+          <kbd
+            class="flex-none rounded-[5px] border border-line-2 bg-surface px-[5px] py-[3px] text-[11.5px] leading-none tracking-[0.02em] text-ink-4 max-[900px]:hidden"
+          >
+            {{ combo }}
+          </kbd>
         </form>
 
         <!-- 主题切换 + 登录 + 汉堡（≤900 只留汉堡） -->

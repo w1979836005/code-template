@@ -21,7 +21,7 @@ import ArchiveCard from '@/components/home/ArchiveCard.vue'
     >
       <!-- 左栏 -->
       <aside
-        class="flex flex-col gap-[22px] max-[900px]:flex-row max-[900px]:items-center max-[900px]:gap-3 max-[900px]:overflow-x-auto max-[900px]:pb-0.5 max-[900px]:[scrollbar-width:none]"
+        class="sticky top-[72px] flex flex-col gap-[22px] max-[900px]:static max-[900px]:flex-row max-[900px]:items-center max-[900px]:gap-3 max-[900px]:overflow-x-auto max-[900px]:pb-0.5 max-[900px]:[scrollbar-width:none]"
         aria-label="侧栏"
       >
         <UserProfileCard />
@@ -36,7 +36,7 @@ import ArchiveCard from '@/components/home/ArchiveCard.vue'
       </div>
 
       <!-- 右栏（≤1180 隐藏） -->
-      <aside class="flex flex-col gap-[22px] max-[1180px]:hidden" aria-label="侧边栏">
+      <aside class="sticky top-[72px] flex flex-col gap-[22px] max-[1180px]:hidden" aria-label="侧边栏">
         <HotPostCard />
         <SubscriptionCard />
         <ArchiveCard />

@@ -453,8 +453,9 @@ p {
   padding: 24px 0 64px;
 }
 
-/* 首页三栏的左右栏：随页面滚动，不做吸顶（与前端 vue 版一致） */
 .rail {
+  position: sticky;
+  top: calc(var(--head-h) + 8px);
   display: flex;
   flex-direction: column;
   gap: 22px;
