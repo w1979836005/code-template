@@ -23,7 +23,7 @@ export default defineConfigWithVueTs(
   {
     name: 'app/component-names',
     rules: {
-      'vue/multi-word-component-names': ['error', { ignores: ['Category', 'Tag'] }],
+      'vue/multi-word-component-names': ['error', { ignores: ['Category', 'Tag', 'Pager'] }],
     },
   },
 

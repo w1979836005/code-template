@@ -27,7 +27,7 @@ const post = {
       <span
         class="inline-flex h-[26px] items-center gap-1.5 self-start rounded-[6px] bg-ink px-2.5 text-[13px] font-semibold tracking-[0.06em] text-on-solid"
       >
-        <svg class="i size-[11px]" aria-hidden="true">
+        <svg class="i size-[11px]" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 3.2l1.9 5.4 5.4 1.9-5.4 1.9L12 17.8l-1.9-5.4L4.7 10.5l5.4-1.9z" />
         </svg>
         {{ post.flag }}
@@ -49,7 +49,7 @@ const post = {
 
       <div class="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[14.5px] text-ink-3">
         <span
-          class="grid size-[22px] flex-none place-items-center rounded-full bg-[linear-gradient(135deg,#3d3d45,#18181a)] text-[10px] font-semibold text-on-solid"
+          class="avatar-grad grid size-[22px] flex-none place-items-center rounded-full text-[10px] font-semibold"
         >
           {{ post.authorAvatarText }}
         </span>
@@ -64,7 +64,7 @@ const post = {
           class="ml-auto inline-flex items-center gap-[5px] text-[15px] font-medium whitespace-nowrap text-ink transition-[gap] duration-180 hover:gap-[9px]"
         >
           阅读全文
-          <svg class="i size-[15px]" aria-hidden="true">
+          <svg class="i size-[15px]" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4.5 12h14" />
             <path d="M13 6.5l5.5 5.5L13 17.5" />
           </svg>

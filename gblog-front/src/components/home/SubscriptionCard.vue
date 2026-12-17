@@ -17,7 +17,7 @@ function onSubscribe() {
 
 <template>
   <section
-    class="relative overflow-hidden rounded-card bg-[linear-gradient(150deg,#2a2a30_0%,#141416_100%)] px-[18px] py-5 text-on-solid"
+    class="subscribe-grad relative overflow-hidden rounded-card px-[18px] py-5 text-white"
   >
     <!-- 右上角的圆角光斑 -->
     <span

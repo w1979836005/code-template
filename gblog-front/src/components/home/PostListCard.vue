@@ -162,7 +162,7 @@ function step(delta: number) {
         class="ml-auto inline-flex items-center gap-[5px] text-[14.5px] text-ink-3 transition-colors duration-160 hover:text-brand"
       >
         全部 {{ total }} 篇
-        <svg class="i size-[13px]" aria-hidden="true">
+        <svg class="i size-[13px]" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M9.5 6l6 6-6 6" />
         </svg>
       </RouterLink>
@@ -213,21 +213,21 @@ function step(delta: number) {
         <div class="mt-[3px] flex items-center gap-3.5 text-[14px] text-ink-3">
           <span class="inline-flex items-center gap-1.5">
             <span
-              class="grid size-5 flex-none place-items-center rounded-full bg-[linear-gradient(135deg,#3d3d45,#18181a)] text-[9px] font-semibold text-on-solid"
+              class="avatar-grad grid size-5 flex-none place-items-center rounded-full text-[9px] font-semibold"
             >
               {{ post.authorAvatarText }}
             </span>
             {{ post.authorName }}
           </span>
           <span class="inline-flex items-center gap-1">
-            <svg class="i size-3.5" aria-hidden="true">
+            <svg class="i size-3.5" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M2.4 12S6 5.8 12 5.8 21.6 12 21.6 12 18 18.2 12 18.2 2.4 12 2.4 12z" />
               <circle cx="12" cy="12" r="2.7" />
             </svg>
             {{ post.views }}
           </span>
           <span class="inline-flex items-center gap-1">
-            <svg class="i size-3.5" aria-hidden="true">
+            <svg class="i size-3.5" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="8.6" />
               <path d="M12 7.2V12l3.4 2" />
             </svg>
@@ -257,7 +257,7 @@ function step(delta: number) {
         class="grid h-[33px] min-w-[33px] place-items-center rounded-ctl px-[9px] text-[14.5px] text-ink-2 transition-colors duration-160 hover:bg-surface-2 hover:text-ink"
         @click="step(-1)"
       >
-        <svg class="i size-3.5 rotate-180" aria-hidden="true">
+        <svg class="i size-3.5 rotate-180" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M9.5 6l6 6-6 6" />
         </svg>
       </button>
@@ -286,7 +286,7 @@ function step(delta: number) {
         class="grid h-[33px] min-w-[33px] place-items-center rounded-ctl px-[9px] text-[14.5px] text-ink-2 transition-colors duration-160 hover:bg-surface-2 hover:text-ink"
         @click="step(1)"
       >
-        <svg class="i size-3.5" aria-hidden="true">
+        <svg class="i size-3.5" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M9.5 6l6 6-6 6" />
         </svg>
       </button>

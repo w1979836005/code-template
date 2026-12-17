@@ -24,7 +24,7 @@ const author = {
     <!-- 头像 + 昵称 -->
     <div class="flex items-center gap-[9px]">
       <span
-        class="grid size-[38px] flex-none place-items-center rounded-full bg-[linear-gradient(135deg,#3d3d45,#18181a)] text-[15px] font-semibold text-on-solid"
+        class="avatar-grad grid size-[38px] flex-none place-items-center rounded-full text-[15px] font-semibold"
       >
         {{ author.avatarText }}
       </span>
@@ -71,7 +71,7 @@ const author = {
         title="关于本站"
         class="grid size-[30px] place-items-center rounded-ctl border border-line-2 text-ink-2 transition-colors duration-180 hover:bg-hover hover:text-ink"
       >
-        <svg class="i" aria-hidden="true">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="12" cy="12" r="8.6" />
           <path d="M12 11v5.6" />
           <path d="M12 7.7v.1" />
@@ -83,7 +83,7 @@ const author = {
         title="友链"
         class="grid size-[30px] place-items-center rounded-ctl border border-line-2 text-ink-2 transition-colors duration-180 hover:bg-hover hover:text-ink"
       >
-        <svg class="i" aria-hidden="true">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
           <rect x="3.4" y="3.4" width="7.2" height="7.2" rx="1.6" />
           <rect x="13.4" y="3.4" width="7.2" height="7.2" rx="1.6" />
           <rect x="13.4" y="13.4" width="7.2" height="7.2" rx="1.6" />
