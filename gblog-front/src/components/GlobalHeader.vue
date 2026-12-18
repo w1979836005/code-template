@@ -5,8 +5,9 @@
  * 响应式：≤900 时页头收成一行（logo + 汉堡），导航 / 搜索 / 主题 / 登录都收进左侧抽屉（007 script.js 第 36 段）
  * 说明：进度条只在文章页出现（007 里靠 .article 是否存在判断），文章页还没实现，所以现在它一直是 0 宽
  */
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
 
 const THEME_KEY = 'gblog-theme'
 
@@ -89,8 +90,80 @@ function goFromDrawer(to: string) {
 }
 
 function onKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape' && drawerOpen.value) closeDrawer()
+  if (event.key !== 'Escape') return
+  if (drawerOpen.value) closeDrawer()
+  if (userMenuOpen.value) userMenuOpen.value = false
 }
+
+/* ---- 登录态 + 账号菜单（007: script.js 第 15 段 paintHeader / usermenu） ---- */
+const auth = useAuthStore()
+
+const avatarText = computed(() => (auth.user?.name || auth.user?.account || '?').slice(0, 1))
+
+const userMenuOpen = ref(false)
+const userMenuWrap = ref<HTMLElement | null>(null)
+let userMenuTimer: number | undefined
+
+function cancelUserMenuTimer() {
+  if (userMenuTimer !== undefined) window.clearTimeout(userMenuTimer)
+  userMenuTimer = undefined
+}
+
+/* 鼠标停在头像上就展开（007 同款），移开（且没进面板）220ms 后收起 */
+function openUserMenu() {
+  cancelUserMenuTimer()
+  if (auth.user) userMenuOpen.value = true
+}
+
+function scheduleCloseUserMenu() {
+  cancelUserMenuTimer()
+  userMenuTimer = window.setTimeout(() => {
+    userMenuOpen.value = false
+    userMenuTimer = undefined
+  }, 220)
+}
+
+function toggleUserMenu() {
+  if (userMenuOpen.value) {
+    cancelUserMenuTimer()
+    userMenuOpen.value = false
+  } else {
+    openUserMenu()
+  }
+}
+
+function logout() {
+  cancelUserMenuTimer()
+  userMenuOpen.value = false
+  auth.signOut()
+  closeDrawer()
+}
+
+/* 页头「登录」按钮：直接开登录 / 注册弹窗（弹窗挂在 App.vue 上） */
+function openAuth() {
+  userMenuOpen.value = false
+  auth.open('login')
+}
+
+/* 抽屉里的「登录 / 注册」：先收抽屉再开弹窗（007 有 220ms 间隔） */
+function openAuthFromDrawer() {
+  closeDrawer()
+  window.setTimeout(() => auth.open('login'), 220)
+}
+
+function onDocMousedown(event: MouseEvent) {
+  if (!userMenuOpen.value) return
+  const target = event.target as Node | null
+  if (target && userMenuWrap.value?.contains(target)) return
+  userMenuOpen.value = false
+}
+
+watch(
+  () => auth.user,
+  (user) => {
+    if (!user) userMenuOpen.value = false
+  },
+)
 
 watch(drawerOpen, (open) => {
   document.body.style.overflow = open ? 'hidden' : ''
@@ -98,7 +171,10 @@ watch(drawerOpen, (open) => {
 
 watch(
   () => route.path,
-  () => closeDrawer(),
+  () => {
+    closeDrawer()
+    userMenuOpen.value = false
+  },
 )
 
 /* ---- 阅读进度条（007 的 script.js 第 6 段） ---- */
@@ -137,11 +213,14 @@ onMounted(() => {
   initTheme()
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('keydown', onKeydown)
+  document.addEventListener('mousedown', onDocMousedown)
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('scroll', onScroll)
   window.removeEventListener('keydown', onKeydown)
+  document.removeEventListener('mousedown', onDocMousedown)
+  cancelUserMenuTimer()
   document.body.style.overflow = ''
 })
 </script>
@@ -233,7 +312,7 @@ onBeforeUnmount(() => {
         </form>
 
         <!-- 主题切换 + 登录 + 汉堡（≤900 只留汉堡） -->
-        <div class="ml-0.5 flex flex-none items-center gap-1.5 max-[900px]:ml-auto max-[900px]:gap-0">
+        <div class="relative ml-0.5 flex flex-none items-center gap-1.5 max-[900px]:ml-auto max-[900px]:gap-0">
           <button
             type="button"
             :aria-pressed="theme === 'dark'"
@@ -258,12 +337,84 @@ onBeforeUnmount(() => {
             </svg>
           </button>
 
-          <RouterLink
-            to="/login"
+          <!-- 未登录：登录按钮（点开登录 / 注册弹窗） -->
+          <button
+            v-if="!auth.user"
+            type="button"
             class="inline-flex h-[31px] items-center rounded-ctl border border-line-2 bg-surface px-[13px] text-[14.5px] font-medium text-brand transition-colors duration-180 hover:border-ink-4 hover:text-ink max-[900px]:hidden"
+            @click="openAuth"
           >
             登录
-          </RouterLink>
+          </button>
+
+          <!-- 已登录：一个圆头像 + 悬浮 / 点开的账号菜单（007: head__login.is-user + .usermenu） -->
+          <div
+            v-else
+            ref="userMenuWrap"
+            class="relative ml-4 flex items-center max-[900px]:hidden"
+            @mouseenter="openUserMenu"
+            @mouseleave="scheduleCloseUserMenu"
+          >
+            <button
+              type="button"
+              class="inline-flex items-center justify-center rounded-full transition-transform duration-160 hover:scale-[1.06]"
+              :aria-label="`${auth.user.name}，账号菜单`"
+              aria-haspopup="menu"
+              :aria-expanded="userMenuOpen"
+              @click="toggleUserMenu"
+            >
+              <span
+                class="grid size-[34px] place-items-center rounded-full bg-ink text-[14px] font-semibold text-on-solid"
+              >
+                {{ avatarText }}
+              </span>
+            </button>
+
+            <div
+              v-if="userMenuOpen"
+              class="absolute top-[calc(100%+8px)] right-0 z-[60] w-[212px] rounded-inner border border-line-2 bg-surface p-2 shadow-pop"
+              role="menu"
+            >
+              <div class="mb-1.5 flex items-center gap-2.5 border-b border-line px-2 pt-1.5 pb-[11px]">
+                <span
+                  class="grid size-8 flex-none place-items-center rounded-full bg-ink text-[13px] font-semibold text-on-solid"
+                >
+                  {{ avatarText }}
+                </span>
+                <div class="min-w-0">
+                  <b class="block truncate text-[14px] font-semibold">{{ auth.user.name }}</b>
+                  <span class="text-[12.5px] text-ink-4">@{{ auth.user.account }}</span>
+                </div>
+              </div>
+
+              <RouterLink
+                to="/write"
+                role="menuitem"
+                class="flex h-9 w-full items-center gap-[9px] rounded-ctl px-2.5 text-left text-[14px] text-ink-2 transition-colors duration-160 hover:bg-hover hover:text-ink"
+                @click="userMenuOpen = false"
+              >
+                <svg class="i size-[15px]" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12.5 20H21" />
+                  <path d="M16.6 3.6a2.1 2.1 0 0 1 3 3L7.4 18.8 3 20l1.2-4.4z" />
+                </svg>
+                写文章
+              </RouterLink>
+
+              <button
+                type="button"
+                role="menuitem"
+                class="flex h-9 w-full items-center gap-[9px] rounded-ctl px-2.5 text-left text-[14px] text-ink-2 transition-colors duration-160 hover:bg-hover hover:text-ink"
+                @click="logout"
+              >
+                <svg class="i size-[15px]" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M14.4 4.8H6.8a1 1 0 0 0-1 1v12.4a1 1 0 0 0 1 1h7.6" />
+                  <path d="M15.2 8.4 18.8 12l-3.6 3.6" />
+                  <path d="M18.6 12H9.8" />
+                </svg>
+                退出登录
+              </button>
+            </div>
+          </div>
 
           <button
             type="button"
@@ -366,10 +517,48 @@ onBeforeUnmount(() => {
 
         <!-- 抽屉底：登录 / 夜间模式 / 标语 -->
         <div class="border-t border-line px-[18px] pt-3.5 pb-5 text-[12.5px] leading-[1.6] text-ink-4">
+          <!-- 已登录：用户胶囊 + 写文章 / 退出登录（007: .drawer__me + .drawer__acts） -->
+          <template v-if="auth.user">
+            <div
+              class="mb-2.5 flex items-center gap-2.5 rounded-inner border border-line bg-surface-2 px-3 py-2.5"
+            >
+              <span
+                class="grid size-9 flex-none place-items-center rounded-full bg-ink text-[15px] font-semibold text-on-solid"
+              >
+                {{ avatarText }}
+              </span>
+              <div class="min-w-0">
+                <b class="block truncate text-[14.5px] leading-[1.4] font-semibold text-ink">
+                  {{ auth.user.name }}
+                </b>
+                <span class="text-[12.5px] text-ink-4">@{{ auth.user.account }}</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <RouterLink
+                to="/write"
+                class="inline-flex h-[42px] min-w-0 flex-1 items-center justify-center rounded-inner bg-ink text-[15px] whitespace-nowrap text-on-solid"
+                @click="closeDrawer"
+              >
+                写文章
+              </RouterLink>
+              <button
+                type="button"
+                class="h-[42px] flex-none rounded-inner border border-line-2 px-4 text-[14.5px] text-ink-3 transition-colors duration-160 hover:border-ink-4 hover:text-ink"
+                @click="logout"
+              >
+                退出登录
+              </button>
+            </div>
+          </template>
+
+          <!-- 未登录：打开登录 / 注册弹窗 -->
           <button
+            v-else
             type="button"
             class="h-[42px] w-full rounded-inner border border-line-2 bg-surface-2 text-[15px] text-ink transition-colors duration-160 hover:border-ink-4 hover:bg-brand-soft"
-            @click="goFromDrawer('/login')"
+            @click="openAuthFromDrawer"
           >
             登录 / 注册
           </button>
