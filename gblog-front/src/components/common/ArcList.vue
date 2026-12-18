@@ -37,8 +37,11 @@ withDefaults(defineProps<{ items?: ArcListItem[] }>(), { items: () => [] })
         {{ item.title }}
       </span>
 
-      <!-- 可选分类：贴右，13.5px 灰字 -->
-      <span v-if="item.categoryName" class="ml-auto flex-none text-[13.5px] text-ink-4">
+      <!-- 可选分类：贴右，13.5px 灰字；≤900 隐藏（007 第 21 节 .arc__cat） -->
+      <span
+        v-if="item.categoryName"
+        class="ml-auto flex-none text-[13.5px] text-ink-4 max-[900px]:hidden"
+      >
         {{ item.categoryName }}
       </span>
     </RouterLink>

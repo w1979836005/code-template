@@ -23,7 +23,6 @@ interface PostItem {
 
 const sortOptions = ['最新', '最热', '精选']
 const activeSort = ref('最新')
-const total = 128
 
 const posts: PostItem[] = [
   {
@@ -116,6 +115,18 @@ const posts: PostItem[] = [
 const pagerItems: (number | 'gap')[] = [1, 2, 3, 'gap', 12]
 const currentPage = ref(1)
 
+/* 全部文章页（/posts）复用这张卡时覆盖两处文案：标题 + 右上角链接（默认是首页那份） */
+withDefaults(
+  defineProps<{
+    title?: string
+    more?: { text: string; to: string }
+  }>(),
+  {
+    title: '最新文章',
+    more: () => ({ text: '全部 128 篇', to: '/posts' }),
+  },
+)
+
 function goTo(item: number | 'gap') {
   if (typeof item === 'number') currentPage.value = item
 }
@@ -132,7 +143,7 @@ function step(delta: number) {
   <section class="overflow-hidden rounded-card border border-line bg-surface">
     <!-- 面板头：标题 + 排序 + 全部 N 篇 -->
     <div class="flex items-center gap-2.5 border-b border-line px-6 py-4">
-      <h2 class="font-serif text-[16px] font-semibold tracking-[-0.005em]">最新文章</h2>
+      <h2 class="font-serif text-[16px] font-semibold tracking-[-0.005em]">{{ title }}</h2>
 
       <div
         class="flex gap-0.5 rounded-ctl border border-line bg-surface-2 p-[3px]"
@@ -158,10 +169,10 @@ function step(delta: number) {
       </div>
 
       <RouterLink
-        to="/posts"
+        :to="more.to"
         class="ml-auto inline-flex items-center gap-[5px] text-[14.5px] text-ink-3 transition-colors duration-160 hover:text-brand"
       >
-        全部 {{ total }} 篇
+        {{ more.text }}
         <svg class="i size-[13px]" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M9.5 6l6 6-6 6" />
         </svg>
