@@ -26,11 +26,6 @@ public class Post {
     private Long userId;
 
     /**
-     * 分类ID，NULL为未分类
-     */
-    private Long categoryId;
-
-    /**
      * 标题
      */
     private String title;

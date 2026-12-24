@@ -53,4 +53,4 @@ npm run preview    # 预览构建产物
 ## 说明
 
 - Java 根包为 `com.gaoqiao.template`。
-- 数据库名沿用 `gblog`，建表脚本在 `springboot-template/sql/`。
+- 数据库名沿用 `gblog`，建表脚本 `springboot-template/sql/create_table.sql` 仅包含 `user`、`post` 两张表。
