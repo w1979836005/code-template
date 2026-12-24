@@ -1,6 +1,6 @@
 # code-template
 
-前后端开发初始模块（由 gblog 项目整理而来），包含后端 Spring Boot 模板、前端 Vue 模板，以及早期的页面设计稿参考。
+前后端开发初始模块（由 gblog 项目整理而来），包含后端 Spring Boot 模板与前端 Vue 模板。
 
 ## 目录结构
 
@@ -8,7 +8,6 @@
 | --- | --- |
 | `springboot-template` | 后端模板：Spring Boot 3.5 + MyBatis-Plus + MySQL + JWT + Knife4j，端口 `8081`，接口前缀 `/api` |
 | `vue-template` | 前端模板：Vue 3 + Vite + TypeScript + Pinia + Vue Router + Tailwind CSS，开发端口 `5173` |
-| `ui-design` | 页面设计稿（静态 HTML/CSS 参考） |
 
 ## 后端 springboot-template
 
