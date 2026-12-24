@@ -8,4 +8,4 @@
 Thumbs.db
 .DS_Store
 
-# ===== 构建输出（各模块另有自己的 .gitignore，如 gblog-back/.gitignore 已忽略 target/）=====
+# ===== 构建输出（各模块另有自己的 .gitignore，如 springboot-template/.gitignore 已忽略 target/）=====
